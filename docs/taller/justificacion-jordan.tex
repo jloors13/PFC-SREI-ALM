@@ -1,0 +1,177 @@
+\paragraph{Por qué propuestas y eventos van juntos.}
+Mantendremos las propuestas y los eventos en servicio-eventos
+porque forman parte del mismo proceso. El docente presenta
+la información, la coordinación la revisa y, si la aprueba,
+el evento queda disponible en el muro estudiantil.
+
+Además, el registro del evento y su propuesta debe completarse
+en una misma transacción. Mantenerlos en un servicio permite
+hacerlo sin coordinar escrituras entre bases de datos distintas.
+
+Las cuentas pertenecerán a servicio-usuarios y las inscripciones
+a servicio-consulta. Así, cada servicio conserva su responsabilidad
+y puede desplegarse por separado, como plantea RNF-06.
+
+\paragraph{Dónde guardaremos los datos y archivos.}
+Servicio-eventos tendrá su propia base PostgreSQL.
+Guardará eventos, propuestas, estados, fechas, catálogos de
+lugares y tipos de evento, categorías, aforo, campos adicionales
+e historial de observaciones y cambios de estado.
+Cada evento tendrá una sola propuesta asociada.
+
+Las imágenes y los informes PDF se guardarán en un volumen
+persistente privado montado en \texttt{/uploads}.
+La base conservará las rutas relativas y los metadatos,
+sin almacenar el contenido binario de los archivos.
+Los respaldos incluirán tanto la base como los archivos.
+
+Los demás servicios consultarán la API de eventos.
+No accederán directamente a su base ni al almacenamiento privado.
+
+\paragraph{Componentes internos del servicio.}
+Proponemos los siguientes componentes, que se desplegarán
+juntos dentro de servicio-eventos:
+
+\begin{itemize}
+    \item \textbf{Controlador REST.}
+    Recibe las solicitudes que llegan desde el Gateway,
+    comprueba su formato y las dirige a la operación correspondiente.
+
+    \item \textbf{Gestión de propuestas.}
+    Registra la información, valida los datos y gestiona
+    el envío y la corrección de propuestas rechazadas.
+
+    \item \textbf{Revisión de propuestas.}
+    Comprueba los permisos de la coordinación, registra
+    la aprobación o el rechazo y conserva las observaciones.
+
+    \item \textbf{Gestión de eventos.}
+    Administra la información de los eventos y permite
+    consultarlos por fecha para el calendario.
+    Los eventos aprobados estarán disponibles en el muro estudiantil.
+
+    \item \textbf{Gestión de adjuntos.}
+    Valida, guarda y recupera imágenes e informes PDF.
+    Comprueba los permisos antes de entregar archivos.
+
+    \item \textbf{Adaptador de IA.}
+    Concentra las llamadas al proveedor externo y controla
+    los errores, el tiempo de espera y las solicitudes simultáneas.
+
+    \item \textbf{Acceso a datos.}
+    Realiza las consultas y transacciones en PostgreSQL.
+    Es el único componente que accede directamente a la base.
+\end{itemize}
+
+El controlador utilizará los componentes de negocio y estos
+realizarán las operaciones de base mediante el acceso a datos.
+La gestión de adjuntos utilizará el volumen privado y recurrirá
+al adaptador de IA cuando se solicite generar una imagen.
+
+\paragraph{Validaciones principales.}
+Se comprobarán los campos obligatorios, el título de hasta
+150 caracteres, la descripción de hasta 500 y que la hora
+final sea posterior a la inicial en la misma fecha.
+
+Los lugares cerrados exigirán un aforo entero mayor que cero.
+En los abiertos, el aforo permanecerá en NULL.
+El trigger \texttt{tgEventoAforo} respaldará estas validaciones
+en la base de datos.
+
+Cada evento tendrá una imagen. Las imágenes cargadas serán
+JPG o PNG de hasta 5 MB. Si se utiliza IA, se guardará
+el prompt obligatorio de hasta 300 caracteres.
+Cuando la imagen sea cargada manualmente, el prompt
+permanecerá en NULL.
+
+El informe de respaldo será PDF de hasta 10 MB.
+Los formatos y tamaños se comprobarán en el cliente
+y nuevamente en el servidor.
+Los campos adicionales se guardarán como pares de nombre
+y valor, sin nombres repetidos dentro del mismo evento.
+
+\paragraph{Estados y revisión.}
+La propuesta tendrá únicamente tres estados:
+\texttt{PENDIENTE}, \texttt{APROBADO} y \texttt{RECHAZADO}.
+Al enviarla quedará PENDIENTE y la fecha se obtendrá
+del servidor.
+
+La coordinación solo resolverá propuestas pendientes.
+La aprobación registrará la fecha de resolución y permitirá
+mostrar el evento en el muro estudiantil.
+El rechazo exigirá una observación de hasta 500 caracteres.
+
+El docente podrá corregir y reenviar una propuesta rechazada.
+Esta volverá a PENDIENTE y se registrará el nuevo ciclo,
+sin eliminar las observaciones ni los cambios anteriores.
+El docente no podrá editar una propuesta aprobada mediante
+este flujo.
+
+\paragraph{Permisos de las operaciones.}
+Para registrar propuestas se exigirá el rol DOCENTE
+y el permiso \texttt{EVENTO\_PROPONER}.
+El docente podrá consultar sus propias propuestas.
+
+Para resolverlas se exigirá el rol COORDINADOR y el permiso
+\texttt{PROPUESTA\_RESOLVER}.
+La consulta y descarga del informe PDF quedarán reservadas
+al coordinador, incluso si lo solicita el docente que lo adjuntó.
+
+Cada operación comprobará los permisos en el servidor.
+Ocultar botones en la interfaz no será suficiente.
+La validación de identidad se coordinará con servicio-usuarios
+y el Gateway.
+
+\paragraph{Conexión con la base: INT-07.}
+Usaremos JDBC con comunicación síncrona.
+El servicio esperará la confirmación de PostgreSQL antes
+de responder que una operación se guardó.
+Las transacciones afectarán solamente a la base de eventos.
+
+La comprobación del estado y la resolución de una propuesta
+se realizarán en una misma transacción, con control
+de concurrencia. Si dos personas intentan resolverla
+al mismo tiempo, solo se aceptará la primera decisión válida.
+
+\paragraph{Conexión con la IA: INT-03.}
+Proponemos REST sobre HTTPS con comunicación síncrona,
+sujeto a la interfaz disponible del proveedor.
+El usuario recibirá la imagen o un aviso de indisponibilidad
+dentro del límite de 15 segundos establecido
+en la especificación del módulo.
+
+Si la IA falla, el docente podrá intentar nuevamente
+o cargar una imagen manualmente.
+La generación tendrá una operación separada de las consultas
+y un límite de llamadas simultáneas para reducir su impacto
+sobre el resto del servicio.
+
+Estas medidas se relacionan con la tolerancia a fallos
+de RNF-02, pero todavía deben probarse.
+El tiempo de generación se evaluará por separado
+de las consultas de RNF-01.
+
+\paragraph{Otras opciones consideradas.}
+Por ahora no incluimos RabbitMQ ni Kafka.
+Añadirían un intermediario y la gestión de mensajes,
+resultados y recuperación de solicitudes.
+Revisaremos esta decisión si necesitamos generar imágenes
+en segundo plano.
+
+Tampoco elegimos gRPC para la IA, porque debemos utilizar
+una interfaz que el proveedor externo ofrezca.
+
+\paragraph{Puntos pendientes de aclarar.}
+La especificación menciona guardar el evento como borrador
+y también registrar evento y propuesta juntos al enviarlos.
+Debemos aclarar cómo se relacionan ambas operaciones.
+BORRADOR no se añadirá como estado de la propuesta.
+
+También debemos aclarar la diferencia entre la descripción
+y los criterios de seguridad sobre la respuesta
+a una descarga solicitada sin token.
+
+\paragraph{Estado del diseño.}
+Los componentes, la persistencia y la integración con IA
+son parte del diseño propuesto.
+Su implementación y sus pruebas siguen pendientes.

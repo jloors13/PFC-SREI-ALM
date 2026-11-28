@@ -1,0 +1,63 @@
+servicio-eventos &
+Gestionar las propuestas y los eventos interculturales:
+registro, envío, revisión, corrección, aprobación o rechazo,
+publicación y consulta del calendario. &
+Eventos, propuestas, estados y fechas;
+catálogos de lugares, tipos y categorías;
+aforo y campos adicionales;
+historial de observaciones y cambios de estado;
+rutas relativas de imágenes e informes PDF,
+origen de la imagen y prompt cuando corresponda.
+La base PostgreSQL y el almacenamiento de archivos
+son exclusivos de este servicio. &
+Endpoints propuestos:
+\newline
+\texttt{POST /api/eventos/propuestas}
+para registrar la información;
+\newline
+\texttt{GET /api/eventos/propuestas}
+para listar según el usuario y sus permisos;
+\newline
+\texttt{GET /api/eventos/propuestas/\{id\}}
+para consultar el detalle;
+\newline
+\texttt{PUT /api/eventos/propuestas/\{id\}}
+para editar cuando el estado lo permita;
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/enviar}
+para enviar o reenviar;
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/aprobar};
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/rechazar};
+\newline
+\texttt{PUT /api/eventos/propuestas/\{id\}/campos};
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/imagen};
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/imagen/generar};
+\newline
+\texttt{POST /api/eventos/propuestas/\{id\}/informe};
+\newline
+\texttt{GET /api/eventos/propuestas/\{id\}/informe},
+solo para coordinación;
+\newline
+\texttt{GET /api/eventos/propuestas/\{id\}/historial};
+\newline
+\texttt{GET /api/eventos},
+con filtros de fecha para el calendario;
+\newline
+\texttt{GET /api/eventos/\{id\}};
+\newline
+\texttt{PUT /api/eventos/\{id\}},
+para la edición autorizada por coordinación.
+&
+Base del PFC:
+BRS-001, BRS-002;
+StRS-001, StRS-004;
+SyRS-001, SyRS-002, SyRS-012;
+HU-06 a HU-10.
+\newline
+Seguridad:
+SECRS-PE-01 y SECRS-PE-02.
+\\ \hline
