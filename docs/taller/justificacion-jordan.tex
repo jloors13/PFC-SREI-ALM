@@ -1,0 +1,61 @@
+\paragraph{Por qué propuestas y eventos van juntos.}
+Proponemos mantener las propuestas y los eventos en el mismo
+servicio porque forman parte de un mismo proceso. El docente
+envía una propuesta, la coordinación la revisa y, si la aprueba,
+se continúa con la planificación del evento. Por ahora no
+encontramos una necesidad que justifique separar estas etapas
+en dos servicios.
+
+Este servicio no administrará cuentas ni inscripciones.
+Las cuentas corresponden a servicio-usuarios y las inscripciones
+a servicio-consulta. Así, cada servicio conserva su responsabilidad
+y puede desplegarse por separado, como plantea RNF-06.
+
+\paragraph{Dónde guardaremos los datos y archivos.}
+Servicio-eventos tendrá su propia base PostgreSQL. Allí guardará
+las propuestas, los eventos, sus estados, la programación y los
+campos adicionales. Los demás servicios deberán pedir esta
+información mediante su API, sin entrar directamente a la base.
+
+Para las imágenes y los informes PDF proponemos un volumen
+persistente privado, utilizado únicamente por servicio-eventos.
+La base guardará los identificadores y las referencias de los
+archivos. Las descargas pasarán por el servicio para comprobar
+los permisos. Al realizar un respaldo, habrá que incluir tanto
+la base como los archivos.
+
+\paragraph{Conexión con la base: INT-07.}
+Usaremos JDBC con comunicación síncrona. Esto significa que el
+servicio esperará la confirmación de PostgreSQL antes de responder
+que los datos se guardaron. Cada transacción afectará solamente
+a la base de eventos; no abarcará las bases de otros servicios.
+
+\paragraph{Conexión con la IA: INT-03.}
+Proponemos llamar al proveedor de IA mediante REST sobre HTTPS.
+La llamada será síncrona: servicio-eventos esperará la respuesta,
+pero tendrá un tiempo de espera limitado.
+
+Si la IA no responde, se mostrará el error y el docente podrá
+cargar una imagen manualmente. La generación se atenderá en una
+operación separada de las consultas del calendario. También
+deberemos limitar las llamadas simultáneas para evitar que una
+acumulación de solicitudes a la IA afecte al resto del servicio.
+Estas medidas buscan reducir el impacto de una falla, en línea
+con RNF-02, pero todavía deben probarse.
+
+\paragraph{Otras opciones consideradas.}
+Para esta primera propuesta no incluimos RabbitMQ ni Kafka.
+Aunque permitirían procesar solicitudes mediante mensajes,
+añadirían un componente que tendríamos que configurar y mantener.
+Revisaremos esta elección si necesitamos generar imágenes en
+segundo plano o conservar solicitudes para procesarlas después.
+
+Tampoco elegimos gRPC para la conexión externa, porque primero
+debemos comprobar qué interfaz ofrece el proveedor de IA.
+El tiempo de generación de una imagen se evaluará por separado;
+no lo usaremos para afirmar que las consultas cumplen RNF-01.
+
+\paragraph{Qué está pendiente.}
+La base de datos, el almacenamiento de archivos y la conexión
+con IA forman parte del diseño propuesto. Todavía no están
+implementados ni hemos comprobado su funcionamiento.
