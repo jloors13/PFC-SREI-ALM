@@ -49,7 +49,7 @@
           <mxGeometry height="80" width="220" x="240" y="375" as="geometry" />
         </mxCell>
 
-        <mxCell id="gw-routing" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Módulo de Enrutamiento&#xa;(Route Locator / Reactive Proxy)&#xa;Dirige a /api/usuarios/**, /api/eventos/**, /api/consultas/**" vertex="1">
+        <mxCell id="gw-routing" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Módulo de Enrutamiento&#xa;(Route Locator / Proxy previsto)&#xa;Dirige /api/usuarios/**, /api/eventos/**, /api/consultas/**" vertex="1">
           <mxGeometry height="75" width="460" x="110" y="490" as="geometry" />
         </mxCell>
 
@@ -62,7 +62,7 @@
         </mxCell>
 
         <!-- COMPONENTES DE SERVICIO-USUARIOS -->
-        <mxCell id="usr-controller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Controlador REST de Usuarios&#xa;(Spring MVC Controller)&#xa;Expone /api/auth/**, /api/usuarios/**&#xa;y validación para otros servicios" vertex="1">
+        <mxCell id="usr-controller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Controlador REST de Usuarios&#xa;(Spring MVC Controller)&#xa;Expone /api/usuarios/** (incluye auth/login)&#xa;y validación interna para otros servicios" vertex="1">
           <mxGeometry height="80" width="250" x="800" y="275" as="geometry" />
         </mxCell>
 
@@ -125,36 +125,34 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="lbl-gw-usr" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/usuarios/**&#xa;y /api/auth/**&#xa;REST/HTTP SYNC" vertex="1">
+        <mxCell id="lbl-gw-usr" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/usuarios/**&#xa;REST/HTTP SYNC" vertex="1">
           <mxGeometry height="30" width="120" x="625" y="400" as="geometry" />
         </mxCell>
 
         <mxCell id="edge-gw-evt" edge="1" parent="1" source="gw-routing" target="ext-eventos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="340" y="650" />
-              <mxPoint x="640" y="650" />
-              <mxPoint x="640" y="190" />
-              <mxPoint x="1375" y="190" />
+              <mxPoint x="640" y="528" />
+              <mxPoint x="640" y="185" />
+              <mxPoint x="1375" y="185" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="lbl-gw-evt" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/eventos/** (REST/HTTP SYNC)" vertex="1">
-          <mxGeometry height="20" width="200" x="430" y="630" as="geometry" />
+          <mxGeometry height="20" width="220" x="920" y="165" as="geometry" />
         </mxCell>
 
         <mxCell id="edge-gw-con" edge="1" parent="1" source="gw-routing" target="ext-consulta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="340" y="650" />
-              <mxPoint x="640" y="650" />
-              <mxPoint x="640" y="700" />
-              <mxPoint x="1375" y="700" />
+              <mxPoint x="640" y="545" />
+              <mxPoint x="640" y="775" />
+              <mxPoint x="1375" y="775" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="lbl-gw-con" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/consultas/** (REST/HTTP SYNC)" vertex="1">
-          <mxGeometry height="20" width="200" x="430" y="655" as="geometry" />
+          <mxGeometry height="20" width="220" x="920" y="780" as="geometry" />
         </mxCell>
 
         <!-- FLUJO INTERNO EN SERVICIO-USUARIOS -->
