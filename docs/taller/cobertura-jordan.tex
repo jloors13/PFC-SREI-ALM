@@ -1,0 +1,128 @@
+\paragraph{Revisión de cobertura funcional.}
+Se compararon los requisitos generales del SREI con las tablas
+de servicios del taller. La asignación encontrada es la siguiente:
+
+\begin{itemize}
+    \item \textbf{Servicio-eventos:}
+    SyRS-001, edición de eventos;
+    SyRS-002, calendario;
+    SyRS-007, generación de imágenes con IA;
+    SyRS-012, envío de propuestas.
+
+    \item \textbf{Servicio-usuarios:}
+    SyRS-003, asignación de usuarios administrativos;
+    SyRS-010, registro de usuarios internos y externos.
+
+    \item \textbf{Servicio-consulta:}
+    SyRS-008, inscripción;
+    SyRS-009, confirmación de asistencia.
+    También tiene asignadas las estadísticas y los informes
+    de StRS-002 y StRS-003.
+\end{itemize}
+
+Esta asignación identifica al servicio responsable.
+No significa que las funciones estén implementadas,
+probadas o completamente detalladas.
+
+\paragraph{Requisitos sin asignación.}
+SyRS-005, sobre comentarios, encuestas y formularios de opinión,
+y SyRS-006, sobre trivias y puntuaciones, todavía no tienen
+un servicio responsable en las tablas revisadas.
+El equipo deberá decidir cómo los incorpora o documentar
+una exclusión de alcance para su revisión.
+
+La retroalimentación de los participantes sobre un evento
+es distinta de las observaciones del docente sobre la arquitectura.
+
+\paragraph{Exclusiones indicadas en el reparto.}
+El reparto de actividades señala como excluidos SyRS-004,
+publicación automática en redes sociales, y SyRS-011,
+transmisión en vivo y descarga de videos.
+Falta registrar la razón de cada exclusión y contrastarla
+con el alcance acordado del PFC.
+Estos requisitos no se contabilizan como cubiertos.
+
+\paragraph{Otros puntos abiertos.}
+El informe de StRS-003 incluye estadísticas y logros.
+La propuesta de servicio-consulta todavía deja pendiente
+definir qué se considera un logro y de dónde se obtiene.
+
+Queda pendiente comprobar que los diagramas, las tablas
+y las justificaciones coincidan después de la integración final.
+
+\paragraph{Resultado de la revisión.}
+La cobertura todavía no se considera completa.
+Se identificaron responsables para ocho de los doce requisitos
+SyRS generales, dos requisitos sin asignación y dos exclusiones
+indicadas en el reparto que requieren justificación.
+
+\paragraph{Revisión de requisitos de calidad.}
+También se revisaron las medidas propuestas para atender
+los requisitos de calidad del SREI:
+
+\begin{itemize}
+    \item \textbf{Usabilidad: QR-001 / USARS-001.}
+    Depende principalmente de las interfaces web y móvil.
+    Todavía falta comprobar su facilidad de uso.
+    El diseño de los servicios no demuestra por sí solo
+    que la interfaz sea intuitiva.
+
+    \item \textbf{Estabilidad: QR-002 / PERS-001.}
+    Se proponen tiempos de espera, errores controlados
+    y límites de solicitudes.
+    Estas medidas reducen el impacto de algunas fallas,
+    pero falta comprobar el comportamiento del sistema integrado.
+    Las pruebas del prototipo de E1 no demuestran estabilidad
+    durante todos los días laborables.
+
+    \item \textbf{Protección de imágenes: QR-003 / SECRS-001.}
+    La fuente exige marcas de agua institucionales.
+    Las justificaciones revisadas todavía no explican
+    cómo se aplicarán ni cómo se verificará la detección
+    de modificaciones no autorizadas.
+    Validar el formato y tamaño de una imagen no cubre
+    este requisito.
+
+    \item \textbf{Compatibilidad: QR-004 / COMRS-001.}
+    El diseño contempla clientes web y móvil con acceso
+    por el Gateway. Falta comprobar las pantallas
+    en los dispositivos y navegadores previstos.
+
+    \item \textbf{Rendimiento: QR-005 / PERS-002.}
+    RNF-01 establece una prueba de consultas con un máximo
+    de un segundo por petición. Las mediciones disponibles
+    corresponden al prototipo mínimo de E1.
+    Falta repetir las pruebas con las bases, el Gateway
+    y las operaciones reales integradas.
+    La generación de imágenes tiene su propio límite
+    de quince segundos y se evaluará por separado.
+
+    \item \textbf{Datos personales: SECRS-002.}
+    Se proponen autenticación JWT, roles, permisos
+    y bases exclusivas por servicio.
+    Falta ejecutar las pruebas de acceso no autorizado
+    y comprobar que una cuenta desactivada no pueda
+    realizar las operaciones que el equipo defina como críticas.
+
+    \item \textbf{Modularidad: RNF-06.}
+    Los servicios tienen responsabilidades y bases separadas.
+    Falta comprobar su despliegue independiente
+    cuando estén implementadas las nuevas piezas.
+\end{itemize}
+
+\paragraph{Coordinación pendiente sobre cuentas desactivadas.}
+El ADR-003 propone comprobar el estado actual de la cuenta
+en operaciones críticas, incluidas las propuestas.
+Sin embargo, la llamada detallada a servicio-usuarios
+está definida principalmente para las inscripciones.
+
+Eventos, usuarios y Gateway deben acordar cómo se comprobarán
+el estado activo y los permisos vigentes al enviar o resolver
+propuestas. Después deberán reflejar la misma decisión
+en los diagramas y en las justificaciones.
+
+\paragraph{Conclusión sobre calidad.}
+Hay medidas previstas para varios requisitos, pero todavía
+no se considera demostrado su cumplimiento.
+Quedan pendientes la protección de imágenes, las decisiones
+de seguridad señaladas y las pruebas del sistema integrado.
