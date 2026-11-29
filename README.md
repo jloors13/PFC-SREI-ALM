@@ -97,6 +97,11 @@ tenga una responsabilidad definida y una base exclusiva,
 que los canales indiquen tecnología y sincronía y que los
 requisitos incluidos tengan un servicio responsable.
 
-Las observaciones del docente se registrarán después de
-la revisión. Los cambios de arquitectura se documentarán
-mediante nuevos ADR cuando corresponda.
+La revisión del diseño con el docente no se realizó antes
+del cierre de esta entrega, porque la siguiente clase
+se realizará después de esa fecha. Por este motivo,
+la tabla de retroalimentación explica la situación
+y no contiene observaciones docentes.
+
+Las comprobaciones internas del equipo se presentan por separado
+y no se atribuyen al docente.
