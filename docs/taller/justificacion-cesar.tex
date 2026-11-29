@@ -1,57 +1,49 @@
-\paragraph{Responsabilidad del API Gateway y servicio-usuarios.}
-Para ordenar el acceso al sistema separamos la entrada perimetral de la gestión de identidades.
-El API Gateway actúa como el único punto de entrada accesible para la aplicación web en Angular y la aplicación móvil de los estudiantes. Su función es recibir las solicitudes externas, enrutar cada petición al microservicio que corresponda, verificar la validez básica de los tokens de autenticación y limitar la cantidad de solicitudes recibidas por cliente para evitar saturaciones accidentales o intencionadas. El Gateway no maneja datos de negocio ni cuenta con tablas propias.
+\paragraph{Separación entre API Gateway y servicio-usuarios.}
+En el diseño previsto para esta etapa se separa la puerta de enlace perimetral de la administración de cuentas y permisos.
+El API Gateway actuará como punto único de entrada para la aplicación web en Angular y para el cliente móvil, encargándose del enrutamiento hacia los microservicios, la validación inicial de tokens JWT y el límite de solicitudes. No guardará datos de negocio ni accederá a las bases PostgreSQL.
 
-Por su parte, \texttt{servicio-usuarios} es el responsable exclusivo de la administración de cuentas, credenciales, asignación de roles y control de permisos (RBAC). Concentra la lógica de registro de participantes internos y externos, la verificación de credenciales al iniciar sesión y la emisión de los tokens firmados (JWT). Asimismo, ofrece la validación síncrona de usuarios requerida por otros servicios del sistema.
+Por su parte, \texttt{servicio-usuarios} (puerto 8082 propuesto) concentrará el registro de usuarios internos y externos, la actualización y desactivación de cuentas, la gestión de roles y permisos (RBAC), la emisión de tokens al iniciar sesión y la validación interna solicitada por otros servicios.
 
-\paragraph{Esquema de autenticación y emisión frente a validación de tokens.}
-Para evitar acoplamiento y cuellos de botella innecesarios, separamos claramente quién genera el token y quién comprueba su validez:
+\paragraph{Cliente móvil y entrada por el Gateway.}
+Para cumplir con la compatibilidad entre dispositivos (QR-004 / COMRS-001) sin duplicar lógica de negocio, se propone un cliente móvil orientado a estudiantes y asistentes (consulta de eventos próximos, inscripción y confirmación de asistencia) que consumirá la misma API REST/HTTPS a través del API Gateway, al igual que la aplicación web en Angular 21. Ningún cliente llamará directamente a los puertos de los microservicios ni a las bases de datos.
+
+\paragraph{Emisión y validación de tokens.}
+La responsabilidad sobre el token JWT queda repartida entre ambos contenedores para evitar que el Gateway tenga que consultar la base de usuarios en cada petición normal:
 \begin{itemize}
-    \item \textbf{Emisión del token:} Se realiza únicamente dentro de \texttt{servicio-usuarios}. Cuando el usuario ingresa sus credenciales (cédula o correo y contraseña) en la ruta \texttt{POST /api/auth/login}, este servicio comprueba que la cuenta exista, que esté activa y que la clave coincida con el hash almacenado en la base de datos (mediante BCrypt). Si todo es correcto, emite un token JWT firmado digitalmente con clave asimétrica o secreta compartida, incluyendo en los claims el identificador del usuario, su rol y el tiempo de expiración.
-    \item \textbf{Validación perimetral en el Gateway:} El API Gateway intercepta las solicitudes entrantes dirigidas a rutas protegidas. Sin necesidad de consultar a la base de datos en cada petición, comprueba la firma criptográfica del JWT y su vigencia. Si el token está vencido, alterado o ausente, rechaza la solicitud de inmediato con un código \texttt{401 Unauthorized}, impidiendo que peticiones no autorizadas consuman recursos de los servicios internos.
-    \item \textbf{Validación de estado y consistencia (INT-02):} Cuando \texttt{servicio-consulta} necesita verificar la existencia de un asistente y confirmar que su cuenta se encuentra activa antes de registrar una inscripción, realiza una llamada síncrona directa mediante REST/HTTP a \texttt{servicio-usuarios} (\texttt{GET /api/usuarios/validar/\{id\}}). Esto garantiza que no se procesen inscripciones de usuarios desactivados o con roles no autorizados.
+    \item \textbf{Quién emite el token:} \texttt{servicio-usuarios} verificará las credenciales en \texttt{POST /api/usuarios/auth/login} comparando la contraseña contra el hash almacenado y comprobando que la cuenta esté activa. Si la validación es correcta, emitirá el token JWT firmado con el identificador del usuario y su rol.
+    \item \textbf{Quién valida el token:} El API Gateway verificará la firma y la vigencia del JWT en las rutas protegidas antes de enrutar la solicitud. Si el token falta, está vencido o alterado, devolverá \texttt{401 Unauthorized} y evitará que la petición llegue a los servicios internos.
+    \item \textbf{Validación en operaciones sensibles (INT-02):} Para comprobar que una cuenta no fue desactivada después de emitir el token, \texttt{servicio-consulta} realizará una consulta síncrona a \texttt{servicio-usuarios} (\texttt{GET /api/usuarios/validar/\{id\}}) antes de registrar una inscripción.
 \end{itemize}
 
-\paragraph{Manejo de clientes web y móvil y limitación de solicitudes.}
-Tanto la aplicación web como el cliente móvil se comunican exclusivamente a través del API Gateway mediante HTTPS/REST. Ningún cliente accede de forma directa a los puertos internos de los microservicios. 
-El Gateway incluye un filtro de limitación de solicitudes (\emph{rate limiting}) basado en algoritmo de cubeta de fichas (\emph{token bucket}). Para peticiones públicas o de usuarios no autenticados, se limita el tráfico por dirección IP de origen (por ejemplo, hasta un máximo de 60 peticiones por minuto para prevenir ataques de fuerza bruta al endpoint de autenticación). Para usuarios autenticados, el límite se aplica según el identificador de usuario, asegurando un uso equitativo del sistema y protegiendo la disponibilidad (RNF-02 y RNF-04).
+\paragraph{Límite de solicitudes.}
+Se prevé incorporar en el API Gateway un filtro de control de tasa (\emph{rate limiting}) por dirección IP en rutas públicas (como inicio de sesión y registro) y por identificador de usuario en rutas autenticadas. Si un cliente supera el umbral que el equipo defina al implementar, el Gateway responderá \texttt{429 Too Many Requests} para proteger a los microservicios frente a ráfagas o intentos repetidos de acceso.
 
-\paragraph{Componentes internos de servicio-usuarios y del API Gateway.}
-Dentro del diseño propuesto para ambos contenedores se identifican los siguientes componentes de software:
+\paragraph{Componentes internos propuestos.}
+Dentro del API Gateway se prevén cuatro componentes: filtro de CORS y cabeceras, filtro de límite de solicitudes, filtro de autenticación JWT y módulo de enrutamiento hacia \texttt{/api/usuarios/**}, \texttt{/api/eventos/**} y \texttt{/api/consultas/**}.
 
-En el API Gateway:
-\begin{itemize}
-    \item \textbf{Módulo de enrutamiento perimetral:} Analiza la ruta solicitada y la redirige al microservicio destino según las reglas configuradas.
-    \item \textbf{Filtro de autenticación JWT:} Inspecciona el encabezado \texttt{Authorization}, valida la firma del token y propaga los datos de identidad hacia la red interna mediante cabeceras seguras.
-    \item \textbf{Filtro de control de tasa de solicitudes (Rate Limiter):} Mantiene contadores temporales para verificar que las solicitudes por IP o usuario no superen los umbrales establecidos, devolviendo un código \texttt{429 Too Many Requests} en caso de exceso.
-    \item \textbf{Filtro de CORS y seguridad perimetral:} Gestiona los encabezados de origen cruzado para admitir el tráfico proveniente del frontend Angular y del cliente móvil.
-\end{itemize}
+Dentro de \texttt{servicio-usuarios} se prevén cinco componentes: controlador REST de usuarios, servicio de autenticación y emisión de JWT, gestión de cuentas y perfiles (HU-01 a HU-04), gestión de roles y permisos RBAC (HU-05 y SyRS-003) y acceso a datos mediante Spring Data JPA / JDBC como único componente conectado a la base PostgreSQL propia.
 
-En \texttt{servicio-usuarios}:
-\begin{itemize}
-    \item \textbf{Controlador de usuarios y autenticación (REST):} Expone los endpoints de registro, inicio de sesión, administración de perfiles y validación interna.
-    \item \textbf{Gestión de cuentas y perfiles:} Aplica las reglas de negocio sobre formato de cédula, unicidad de correo institucional y actualización de datos personales (HU-01 a HU-04).
-    \item \textbf{Control de roles y permisos (RBAC):} Administra los roles del sistema (ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ASISTENTE) y verifica la asignación o revocación de permisos (HU-05 y SyRS-003).
-    \item \textbf{Servicio de autenticación y token JWT:} Ejecuta la verificación de credenciales con cifrado seguro y genera el token firmado para las sesiones aprobadas.
-    \item \textbf{Componente de acceso a datos (Persistencia):} Ejecuta las consultas y transacciones sobre la base de datos PostgreSQL exclusiva de usuarios mediante JDBC/JPA.
-\end{itemize}
+\paragraph{Canales asignados: ajuste de INT-04 a INT-06, INT-09 e INT-02.}
+En la Entrega 1, los enlaces \texttt{INT-04}, \texttt{INT-05} e \texttt{INT-06} iban directo de la aplicación web hacia cada microservicio. Con el ADR-003, esos canales se ajustan para entrar primero al API Gateway por REST/HTTPS síncrono (desde web y móvil) y continuar desde el Gateway hacia cada servicio por REST/HTTP síncrono.
 
-\paragraph{Conexión con la base de datos: INT-09.}
-\texttt{servicio-usuarios} se comunica de forma exclusiva con su base PostgreSQL mediante JDBC síncrono. Los demás microservicios no tienen acceso directo a estas tablas; cualquier consulta sobre datos de usuario debe solicitarse mediante la interfaz REST del servicio.
+La conexión \texttt{INT-09} entre \texttt{servicio-usuarios} y la base de datos de usuarios será JDBC síncrona y exclusiva. Ningún otro servicio ni el Gateway entrará directamente a esas tablas, en coherencia con ADR-001 y RNF-06.
 
-\paragraph{Canal de validación entre servicios: INT-02.}
-La comunicación entre \texttt{servicio-consulta} y \texttt{servicio-usuarios} se define como REST sobre HTTP de forma síncrona. La llamada se ejecuta cuando se intenta registrar una inscripción. Si \texttt{servicio-usuarios} responde que el usuario está activo y habilitado, la inscripción continúa; si la cuenta está inactiva o no existe, la operación se rechaza con un mensaje descriptivo. Si \texttt{servicio-usuarios} no responde dentro del tiempo límite establecido (por ejemplo, 1 segundo), \texttt{servicio-consulta} aplica tolerancia a fallos respondiendo un error 503 controlado sin bloquear sus hilos de ejecución.
+En el canal \texttt{INT-02}, \texttt{servicio-consulta} consultará de forma síncrona por REST/HTTP a \texttt{servicio-usuarios} para validar que el usuario existe, está activo y tiene permiso antes de inscribirlo. Para este enlace se prevé aplicar el mismo criterio de tiempos de espera y respuesta \texttt{503} definido en ADR-002 y RNF-02 cuando el proveedor no responde.
 
 \paragraph{Alternativas descartadas.}
 \begin{itemize}
-    \item \textbf{gRPC entre servicios:} Aunque el equipo dispone de mediciones previas sobre gRPC en entornos locales comparado con sockets TCP (obtenidas en la práctica PE-U1), se descartó su uso para INT-02 en esta etapa. El volumen de transacciones previsto para las inscripciones y validaciones del SREI no justifica añadir la complejidad de esquemas Protocol Buffers y compiladores adicionales de contratos en este momento, manteniéndose la coherencia con REST/HTTP adoptado en ADR-002.
-    \item \textbf{Mensajería asíncrona (RabbitMQ o Kafka):} La validación de usuario antes de inscribir a un asistente requiere una respuesta inmediata para saber si el usuario existe y está habilitado en ese mismo instante. Utilizar mensajería asíncrona para esta comprobación obligaría a gestionar estados intermedios y colas de espera que complican innecesariamente el flujo de inscripción.
-    \item \textbf{BFF (Backend for Frontend) independiente para web y móvil:} Se descartó mantener dos gateways separados debido a que las APIs requeridas por ambos clientes son homogéneas en esta fase del proyecto, evitando duplicar tareas de mantenimiento y despliegue.
+    \item \textbf{Mantener llamadas directas sin Gateway:} Se descartó porque expondría los puertos internos de los tres servicios a web y móvil, y obligaría a repetir CORS, control de tasa y validación de tokens en cada uno.
+    \item \textbf{gRPC para INT-02:} Aunque el equipo cuenta con mediciones propias en el repositorio \texttt{GA-SUM-02-gRPC-Sockets-TCP}, esas pruebas corresponden a la práctica PE-U1 comparando gRPC frente a sockets TCP, no al SREI ni a una comparación contra REST. Además, ADR-002 ya definió REST/HTTP entre servicios Spring Boot, por lo que no se justifica añadir Protocol Buffers para validar usuarios.
+    \item \textbf{RabbitMQ o Kafka:} No se incluyen porque iniciar sesión, validar un token y confirmar por \texttt{INT-02} si un usuario está activo requieren respuesta inmediata antes de completar o rechazar la operación.
+    \item \textbf{Gateway doble (BFF web y móvil):} Se descartó para esta etapa porque ambos clientes consumen los mismos recursos REST del sistema.
 \end{itemize}
 
-\paragraph{Riesgos y preparación ante fallos.}
+\paragraph{Escenarios de fallo y seguridad.}
 \begin{itemize}
-    \item \textbf{Caída de servicio-usuarios:} Si este servicio no está disponible, los usuarios no podrán iniciar sesión ni registrar nuevas cuentas. Sin embargo, los eventos ya publicados seguirán siendo visibles en el muro estudiantil a través de \texttt{servicio-eventos}. En \texttt{servicio-consulta}, las peticiones que requieran validación recibirán una respuesta controlada de error 503 indicando la indisponibilidad temporal del servicio de usuarios, evitando bloqueos prolongados.
-    \item \textbf{El API Gateway como único punto de fallo (SPOF):} Para mitigar la vulnerabilidad inherente a un punto único de entrada, se prevé el uso de health checks automatizados para el reinicio inmediato del contenedor, y en un entorno de producción formal, la replicación horizontal del Gateway detrás de un balanceador de carga perimetral.
-    \item \textbf{Usuario desactivado con sesión abierta:} Dado que el token JWT es autónomo y no mantiene estado en base de datos, un usuario desactivado podría seguir realizando peticiones hasta que su token expire. Para controlar este riesgo, los tokens de acceso tendrán una duración corta (15 a 30 minutos). Además, las operaciones críticas de negocio (como inscribirse a un evento) validan en tiempo real el estado activo del usuario mediante la llamada síncrona INT-02 a la base de datos de usuarios.
+    \item \textbf{Caída de servicio-usuarios:} Si falla, no se podrán iniciar sesiones ni registrar usuarios, y \texttt{servicio-consulta} deberá rechazar inscripciones con \texttt{503} controlado al no poder completar \texttt{INT-02} (criterio PC/EC de consistencia de la Entrega 1). Los eventos ya publicados seguirán visibles si no dependen de esta validación.
+    \item \textbf{Gateway como único punto de falla:} Al centralizar la entrada, una caída del Gateway deja sin acceso a web y móvil. Como mitigación prevista se contemplan verificaciones de salud para reinicio automático y réplicas detrás de un balanceador en despliegue.
+    \item \textbf{Usuario desactivado con sesión abierta:} Como un JWT sin estado sigue vigente hasta su expiración, se propone configurar tokens de corta duración y mantener la verificación síncrona \texttt{INT-02} contra \texttt{servicio-usuarios} en operaciones sensibles, evitando que una cuenta desactivada (HU-03) siga operando con datos viejos.
 \end{itemize}
+
+\paragraph{Estado del diseño.}
+Todos los componentes, rutas, controles y canales descritos en esta sección corresponden al diseño propuesto en el taller FORM-TL-02. Tanto el API Gateway como \texttt{servicio-usuarios} y el cliente móvil están pendientes de implementación y de pruebas.

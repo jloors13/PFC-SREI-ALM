@@ -1,22 +1,16 @@
 API Gateway &
-Punto de entrada único al sistema para los clientes web y móvil. Enruta las peticiones entrantes hacia los microservicios correspondientes, valida de forma perimetral los tokens de autenticación JWT y limita la tasa de solicitudes para prevenir abusos o saturación del servicio. &
-No almacena datos de negocio de los servicios. Mantiene únicamente configuraciones de rutas en memoria, políticas perimetrales de filtrado y contadores volátiles de control de tasa de peticiones. &
-Rutas de entrada únicas para clientes:
-\newline
-\texttt{POST /api/auth/login}
-(enrutado a servicio-usuarios);
-\newline
-\texttt{POST /api/usuarios/registro}
-(enrutado a servicio-usuarios);
+Punto de entrada único previsto para los clientes web y móvil. Recibirá las peticiones externas, las enrutará hacia el microservicio correspondiente, validará la firma y vigencia del token JWT en rutas protegidas y aplicará límites de solicitudes para evitar saturación o abuso. &
+No almacenará datos de negocio de los servicios. Solo mantendrá reglas de enrutamiento y contadores temporales en memoria para el límite de solicitudes. &
+Rutas de entrada previstas (todas redirigidas por el Gateway):
 \newline
 \texttt{/api/usuarios/**}
-(enrutado a servicio-usuarios, puerto 8082);
+(incluye \texttt{POST /api/usuarios/auth/login} y \texttt{POST /api/usuarios/registro}; hacia servicio-usuarios, puerto 8082);
 \newline
 \texttt{/api/eventos/**}
-(enrutado a servicio-eventos, puerto 8080);
+(hacia servicio-eventos, puerto 8080);
 \newline
 \texttt{/api/consultas/**}
-(enrutado a servicio-consulta, puerto 8081).
+(hacia servicio-consulta, puerto 8081).
 &
 Base del PFC:
 SyRS-003, SyRS-010;
@@ -24,49 +18,46 @@ SyRS-003, SyRS-010;
 Seguridad y calidad:
 SECRS-002, RNF-02, RNF-04;
 \newline
-Decisión arquitectónica:
+Decisión de arquitectura:
 ADR-003.
 \\ \hline
 servicio-usuarios &
-Gestionar las cuentas de usuarios, credenciales, asignación y control de roles y permisos del sistema (RBAC), autenticación perimetral mediante emisión de tokens JWT y validación del estado y vigencia de usuarios para otros servicios. &
-Cuentas de usuario (cédula, nombres, apellidos, correo institucional o personal, contraseña cifrada con BCrypt, estado activo o inactivo);
-catálogo de roles (ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ASISTENTE);
-permisos asociados por rol;
-historial de accesos y cambios de estado de usuarios.
-La base PostgreSQL es exclusiva de este servicio. &
+Gestionar las cuentas de usuarios internos y externos, sus credenciales, los roles y permisos (RBAC), el inicio de sesión mediante emisión de tokens JWT y la validación del estado activo de una cuenta para otros servicios. &
+Cuentas de usuario (cédula, nombres, apellidos, correo, contraseña cifrada y estado activo o inactivo);
+roles (ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ASISTENTE) y permisos asociados;
+historial de cambios de estado.
+La base PostgreSQL será exclusiva de este servicio. &
 Endpoints propuestos:
 \newline
-\texttt{POST /api/auth/login}
-para autenticación de credenciales y emisión de token JWT;
+\texttt{POST /api/usuarios/auth/login}
+para autenticar credenciales y emitir el token JWT;
 \newline
 \texttt{POST /api/usuarios/registro}
-para registro de usuarios internos y externos;
+para registro de usuarios internos o externos;
 \newline
 \texttt{GET /api/usuarios}
-para listado y filtrado de usuarios por rol o estado;
+para listar y filtrar cuentas por rol, estado, nombre o cédula;
 \newline
 \texttt{GET /api/usuarios/\{id\}}
-para consulta de perfil y datos de cuenta;
+para consultar el detalle de un usuario;
 \newline
 \texttt{PUT /api/usuarios/\{id\}}
-para actualización de datos personales;
+para modificar datos personales;
 \newline
 \texttt{PUT /api/usuarios/\{id\}/estado}
-para activación o desactivación de cuentas;
+para activar o desactivar cuentas sin borrar historial;
 \newline
 \texttt{GET /api/usuarios/roles}
-para consulta de roles y permisos del sistema;
-\newline
-\texttt{PUT /api/usuarios/\{id\}/roles}
-para asignación o revocación de roles;
+y \texttt{PUT /api/usuarios/\{id\}/roles}
+para administrar roles y permisos;
 \newline
 \texttt{GET /api/usuarios/validar/\{id\}}
-para validación síncrona de existencia, rol y estado activo (utilizado por servicio-consulta mediante INT-02).
+para que servicio-consulta verifique si el usuario existe y sigue activo (INT-02).
 &
 Base del PFC:
 SyRS-003, SyRS-010;
 HU-01 a HU-05;
 \newline
-Seguridad y datos:
+Seguridad y modularidad:
 SECRS-002, RNF-04, RNF-06.
 \\ \hline
