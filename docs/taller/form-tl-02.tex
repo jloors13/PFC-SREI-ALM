@@ -1,0 +1,114 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx,array,longtable,pdflscape,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+\emergencystretch=4em
+
+% Evita la fila vacía que deja \input dentro de una tabla
+\makeatletter
+\newcommand{\filas}[1]{\@@input #1.tex }
+\makeatother
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries FORM-TL-02: Diseño de arquitectura de microservicios para el PFC}\\[3pt]
+SREI --- Sistema de Registro de Eventos Interculturales
+\end{center}
+
+\textbf{Universidad:} Universidad Técnica Estatal de Quevedo.\\
+\textbf{Asignatura:} Aplicaciones Distribuidas.\\
+\textbf{Docente:} Gleiston Cicerón Guerrero Ulloa, PhD.\\
+\textbf{Equipo ALM:} Washington Germán Apunte Pazmiño, Jordan Josue Loor Suárez
+y César Abrahan Macías Vásquez.\\
+\textbf{Fecha:} 29 de noviembre de 2026.\\
+\textbf{Repositorio:} \url{https://github.com/jloors13/PFC-SREI-ALM}
+
+Este documento presenta un diseño. Las funciones propuestas no están
+implementadas ni probadas, salvo lo que se indica del prototipo de la entrega 1.
+
+\begin{landscape}
+\section{Vista general}
+\begin{center}
+\includegraphics[page=1,width=\linewidth,height=0.82\textheight,keepaspectratio]{../diagramas/c4-componentes.pdf}
+\end{center}
+Los componentes de cada servicio están en las páginas 2 a 4 del archivo\\
+\texttt{docs/diagramas/c4-componentes.pdf}. El diagrama de contenedores está en
+\texttt{docs/diagramas/c4-contenedores.pdf}.
+
+\clearpage
+\section{Tabla de servicios}
+{\footnotesize
+\begin{longtable}{|L{2.2cm}|L{4.2cm}|L{4.8cm}|L{9.4cm}|L{2.6cm}|}
+\hline
+\textbf{Servicio} & \textbf{Responsabilidad} & \textbf{Datos propios} &
+\textbf{Endpoints o eventos} & \textbf{Requisito} \\ \hline
+\endhead
+\filas{servicios-jordan}
+\filas{servicios-washington}
+\filas{servicios-cesar}
+\end{longtable}
+}
+\end{landscape}
+
+\section{Cobertura y alcance}
+De los 12 requisitos de sistema (SyRS), 9 tienen un servicio responsable:
+\begin{itemize}
+  \item \textbf{servicio-eventos:} SyRS-001, SyRS-002, SyRS-007 y SyRS-012.
+  \item \textbf{servicio-usuarios:} SyRS-003 y SyRS-010.
+  \item \textbf{servicio-consulta:} SyRS-005, SyRS-008 y SyRS-009.
+\end{itemize}
+El equipo dejó fuera del proyecto SyRS-004 (publicación automática en redes
+sociales), SyRS-006 (trivias y lista de puntajes) y SyRS-011 (transmisión en
+vivo y descarga de video), porque no habrá tiempo para cubrirlos dentro del
+proyecto. Los tres integrantes estuvieron de acuerdo.
+
+Tener un servicio responsable no significa que el requisito esté implementado.
+Quedan sin definir:
+\begin{itemize}
+  \item quién puede comentar y responder la encuesta, y cómo se censuran los comentarios;
+  \item qué se registra como logro y de dónde se obtiene;
+  \item qué pasa con las inscripciones si el evento cambia o se cancela;
+  \item cómo se comprueba la cuenta activa al enviar o resolver propuestas;
+  \item cómo se aplicarán y verificarán las marcas de agua de las imágenes (QR-003).
+\end{itemize}
+
+\section{Canales y justificación}
+\subsection{servicio-eventos}
+\input{justificacion-jordan}
+\subsection{servicio-consulta}
+\input{justificacion-washington}
+\subsection{API Gateway y servicio-usuarios}
+\input{justificacion-cesar}
+
+\section{Retroalimentación de la revisión de diseño}
+\begin{tabular}{|L{5.4cm}|L{5cm}|L{5.4cm}|}
+\hline
+\textbf{Observación} & \textbf{Cambio realizado} &
+\textbf{Razón si no se aplicó} \\ \hline
+\filas{retro-washington}
+\end{tabular}
+
+\begin{landscape}
+\section{Bosquejo inicial}
+\begin{center}
+\includegraphics[angle=-90,width=\linewidth,totalheight=0.84\textheight,keepaspectratio]{../../evidencias/diseno/bosquejo-form-tl-02.jpg}
+\end{center}
+\end{landscape}
+
+\section{Declaración de uso de inteligencia artificial}
+\textbf{Washington Apunte} utilizó inteligencia artificial principalmente como guía para la ejecución de comandos en Git y GitHub, así como para la revisión y corrección de ortografía y gramática en la redacción del documento.
+
+\InputIfFileExists{declaracion-jordan.tex}{}{\textcolor{red}{\textbf{PENDIENTE Jordan:} herramienta usada y para qué.}}
+
+\InputIfFileExists{declaracion-cesar.tex}{}{\textcolor{red}{\textbf{PENDIENTE César:} herramienta usada y para qué.}}
+
+\end{document}
