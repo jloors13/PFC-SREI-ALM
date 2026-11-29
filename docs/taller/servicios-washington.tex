@@ -1,0 +1,12 @@
+servicio-consulta &
+Se encarga de la participación de estudiantes y externos en los eventos: inscripción, confirmación de asistencia y consulta de eventos próximos. Las estadísticas e informes salen de esos mismos datos de participación. &
+Guarda en su base exclusiva (BD de inscripciones, PostgreSQL) las inscripciones, las asistencias y el contador de cupos de cada evento; de los eventos y los usuarios solo guarda sus identificadores y el resto lo pide a sus servicios. &
+Endpoints propuestos:\newline
+\texttt{POST /api/consultas/inscripciones} para inscribir a un estudiante o externo en un evento;\newline
+\texttt{POST /api/consultas/asistencias} para que un estudiante o usuario externo registrado confirme su asistencia a un evento en el que se inscribió;\newline
+\texttt{GET /api/consultas/eventos-proximos} para listar los eventos aprobados que vienen, con sus cupos libres;\newline
+\texttt{GET /api/consultas/estadisticas/\{idEvento\}} para que Coordinación vea las estadísticas actualizadas de un evento después de que finaliza: inscritos, asistentes y \% de ocupación;\newline
+\texttt{GET /api/consultas/informes} para que el Decanato genere el informe de estadísticas y logros de los eventos realizados; está pendiente definir qué se registra como logro y de dónde se obtiene;\newline
+en el prototipo solo existe \texttt{GET /api/consultas/evento}, como consulta de prueba. &
+SyRS-008, SyRS-009, StRS-005, StRS-006, StRS-002, StRS-003
+\\ \hline
