@@ -5,7 +5,7 @@ El API Gateway actuará como punto único de entrada para la aplicación web en 
 Por su parte, \texttt{servicio-usuarios} (puerto 8082 propuesto) concentrará el registro de usuarios internos y externos, la actualización y desactivación de cuentas, la gestión de roles y permisos (RBAC), la emisión de tokens al iniciar sesión y la validación interna solicitada por otros servicios.
 
 \paragraph{Cliente móvil y entrada por el Gateway.}
-Para cumplir con la compatibilidad entre dispositivos (QR-004 / COMRS-001) sin duplicar lógica de negocio, se propone un cliente móvil orientado a estudiantes y asistentes (consulta de eventos próximos, inscripción y confirmación de asistencia) que consumirá la misma API REST/HTTPS a través del API Gateway, al igual que la aplicación web en Angular 21. Ningún cliente llamará directamente a los puertos de los microservicios ni a las bases de datos.
+En coherencia con la vista general del equipo, el sistema contempla dos clientes previstos que entran exclusivamente por el API Gateway mediante REST/HTTPS síncrono: el \textbf{cliente web} en Angular 21, pensado para todos los roles del sistema, y un \textbf{cliente móvil} orientado a estudiantes y asistentes para consultar eventos, inscribirse y confirmar asistencia (QR-004 / COMRS-001). Ambos clientes siguen el mismo recorrido dentro del Gateway: primero pasan por el control de CORS y el límite de solicitudes, después por la validación del token en rutas protegidas y finalmente por el enrutamiento hacia el microservicio correspondiente. Ningún cliente llamará directamente a los puertos internos de los servicios ni a las bases de datos.
 
 \paragraph{Emisión y validación de tokens.}
 La responsabilidad sobre el token JWT queda repartida entre ambos contenedores para evitar que el Gateway tenga que consultar la base de usuarios en cada petición normal:
@@ -19,16 +19,16 @@ La responsabilidad sobre el token JWT queda repartida entre ambos contenedores p
 Se prevé incorporar en el API Gateway un filtro de control de tasa (\emph{rate limiting}) por dirección IP en rutas públicas (como inicio de sesión y registro) y por identificador de usuario en rutas autenticadas. Si un cliente supera el umbral que el equipo defina al implementar, el Gateway responderá \texttt{429 Too Many Requests} para proteger a los microservicios frente a ráfagas o intentos repetidos de acceso.
 
 \paragraph{Componentes internos propuestos.}
-Dentro del API Gateway se prevén cuatro componentes: filtro de CORS y cabeceras, filtro de límite de solicitudes, filtro de autenticación JWT y módulo de enrutamiento hacia \texttt{/api/usuarios/**}, \texttt{/api/eventos/**} y \texttt{/api/consultas/**}.
+Dentro del API Gateway se prevén tres componentes secuenciales: control de tráfico y CORS (límite de solicitudes por IP y por usuario), validación de autenticación JWT (que además reenvía el identificador y el rol en cabeceras internas) y módulo de enrutamiento hacia \texttt{/api/usuarios/**}, \texttt{/api/eventos/**} y \texttt{/api/consultas/**}.
 
-Dentro de \texttt{servicio-usuarios} se prevén cinco componentes: controlador REST de usuarios, servicio de autenticación y emisión de JWT, gestión de cuentas y perfiles (HU-01 a HU-04), gestión de roles y permisos RBAC (HU-05 y SyRS-003) y acceso a datos mediante Spring Data JPA / JDBC como único componente conectado a la base PostgreSQL propia.
+Dentro de \texttt{servicio-usuarios} se prevén cinco componentes: controlador REST de usuarios, autenticación y emisión de JWT, gestión de cuentas (HU-01 a HU-04), roles y permisos RBAC (HU-05 y SyRS-003) y acceso a datos mediante Spring Data JPA / JDBC como único componente conectado a la base PostgreSQL propia. Todas las llamadas internas entre componentes dentro de cada contenedor serán mediante invocaciones síncronas en Java.
 
 \paragraph{Canales asignados: ajuste de INT-04 a INT-06, INT-09 e INT-02.}
 En la Entrega 1, los enlaces \texttt{INT-04}, \texttt{INT-05} e \texttt{INT-06} iban directo de la aplicación web hacia cada microservicio. Con el ADR-003, esos canales se ajustan para entrar primero al API Gateway por REST/HTTPS síncrono (desde web y móvil) y continuar desde el Gateway hacia cada servicio por REST/HTTP síncrono.
 
 La conexión \texttt{INT-09} entre \texttt{servicio-usuarios} y la base de datos de usuarios será JDBC síncrona y exclusiva. Ningún otro servicio ni el Gateway entrará directamente a esas tablas, en coherencia con ADR-001 y RNF-06.
 
-En el canal \texttt{INT-02}, \texttt{servicio-consulta} consultará de forma síncrona por REST/HTTP a \texttt{servicio-usuarios} para validar que el usuario existe, está activo y tiene permiso antes de inscribirlo. Para este enlace se prevé aplicar el mismo criterio de tiempos de espera y respuesta \texttt{503} definido en ADR-002 y RNF-02 cuando el proveedor no responde.
+En el canal \texttt{INT-02}, \texttt{servicio-consulta} consultará de forma síncrona por REST/HTTP a \texttt{servicio-usuarios} (\texttt{GET /api/usuarios/validar/\{id\}} y \texttt{GET /api/usuarios/\{id\}}) tanto para comprobar que la cuenta sigue activa antes de inscribir como para obtener nombres de asistentes en los informes. Para este enlace se acuerda el mismo tiempo límite definido en ADR-002 y \texttt{servicio-consulta} (0.5 s de conexión y 1.0 s de lectura; 1.5 s en total), respondiendo \texttt{503} con mensaje claro si \texttt{servicio-usuarios} no responde (RNF-02).
 
 \paragraph{Alternativas descartadas.}
 \begin{itemize}

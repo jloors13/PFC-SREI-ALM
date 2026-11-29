@@ -39,7 +39,7 @@ para registro de usuarios internos o externos;
 para listar y filtrar cuentas por rol, estado, nombre o cédula;
 \newline
 \texttt{GET /api/usuarios/\{id\}}
-para consultar el detalle de un usuario;
+para consultar el detalle o el nombre de un usuario (usado también en informes de consulta mediante INT-02);
 \newline
 \texttt{PUT /api/usuarios/\{id\}}
 para modificar datos personales;
@@ -52,7 +52,7 @@ y \texttt{PUT /api/usuarios/\{id\}/roles}
 para administrar roles y permisos;
 \newline
 \texttt{GET /api/usuarios/validar/\{id\}}
-para que servicio-consulta verifique si el usuario existe y sigue activo (INT-02).
+para que servicio-consulta verifique si el usuario existe y sigue activo antes de inscribir (INT-02, tiempo de espera 1.5 s y 503 si falla).
 &
 Base del PFC:
 SyRS-003, SyRS-010;
