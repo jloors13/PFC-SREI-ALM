@@ -22,7 +22,7 @@
         <mxCell id="usu" value="«container»&lt;br&gt;&lt;b&gt;servicio-usuarios&lt;/b&gt;&lt;br&gt;Cuentas, roles y emisión del token de sesión." style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
           <mxGeometry x="80" y="560" width="240" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="con" value="«container»&lt;br&gt;&lt;b&gt;servicio-consulta&lt;/b&gt;&lt;br&gt;Inscripciones, asistencia, eventos próximos y estadísticas." style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="con" value="«container»&lt;br&gt;&lt;b&gt;servicio-consulta&lt;/b&gt;&lt;br&gt;Inscripciones, asistencia, eventos próximos, estadísticas, comentarios y encuesta." style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="480" y="560" width="240" height="110" as="geometry" />
         </mxCell>
         <mxCell id="eve" value="«container»&lt;br&gt;&lt;b&gt;servicio-eventos&lt;/b&gt;&lt;br&gt;Propuestas, revisión y publicación de eventos." style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
@@ -193,7 +193,7 @@
         <mxCell id="gw" value="«container»&lt;br&gt;&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;(Contenedor externo a esta vista)" style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#e6e6e6;strokeColor=#808080;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
           <mxGeometry x="710" y="70" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="ctrl" value="«component»&lt;br&gt;&lt;b&gt;Controlador REST&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Recibe las peticiones del Gateway con el id y el rol del token y las pasa a Lógica de inscripciones o a Estadísticas e informes.&lt;br&gt;&lt;i&gt;En el prototipo solo atiende la consulta de prueba&lt;/i&gt;" style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;" vertex="1" parent="consulta">
+        <mxCell id="ctrl" value="«component»&lt;br&gt;&lt;b&gt;Controlador REST&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Recibe las peticiones del Gateway con el id y el rol del token y las pasa a Lógica de participación o a Estadísticas e informes.&lt;br&gt;&lt;i&gt;En el prototipo solo atiende la consulta de prueba&lt;/i&gt;" style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;" vertex="1" parent="consulta">
           <mxGeometry x="520" y="60" width="300" height="150" as="geometry" />
         </mxCell>
         <mxCell id="ctrl_i" value="" style="shape=module;jettyWidth=8;jettyHeight=4;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;" vertex="1" parent="ctrl">
@@ -201,7 +201,7 @@
             <mxPoint x="-27" y="7" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="log" value="«component»&lt;br&gt;&lt;b&gt;Lógica de inscripciones&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Inscribe si la cuenta está activa, el evento está APROBADO, no ha empezado y hay cupo (UPDATE con condición en una transacción). Si el aforo es NULL (evento abierto), inscribe sin límite y solo evita que alguien se inscriba dos veces. Confirma la asistencia y arma la lista de eventos próximos." style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="consulta">
+        <mxCell id="log" value="«component»&lt;br&gt;&lt;b&gt;Lógica de participación&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Inscribe si la cuenta está activa, el evento está APROBADO, no ha empezado y hay cupo (UPDATE con condición en una transacción). Si el aforo es NULL (evento abierto), inscribe sin límite y solo evita que alguien se inscriba dos veces. Confirma la asistencia y arma la lista de eventos próximos. También recibe comentarios y la encuesta (1 a 5)." style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="consulta">
           <mxGeometry x="60" y="310" width="300" height="190" as="geometry" />
         </mxCell>
         <mxCell id="log_i" value="" style="shape=module;jettyWidth=8;jettyHeight=4;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;" vertex="1" parent="log">
@@ -225,7 +225,7 @@
             <mxPoint x="-27" y="7" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="dat" value="«component»&lt;br&gt;&lt;b&gt;Acceso a datos&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Lee y guarda inscripciones, asistencias y el contador de cupos en la BD de inscripciones." style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="consulta">
+        <mxCell id="dat" value="«component»&lt;br&gt;&lt;b&gt;Acceso a datos&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Componente Java)&lt;/i&gt;&lt;br&gt;Lee y guarda inscripciones, asistencias, cupos, comentarios y encuestas en la BD de inscripciones." style="html=1;dropTarget=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;fontSize=12;spacing=8;spacingTop=12;strokeWidth=1.5;dashed=1;dashPattern=8 4;" vertex="1" parent="consulta">
           <mxGeometry x="540" y="630" width="260" height="210" as="geometry" />
         </mxCell>
         <mxCell id="dat_i" value="" style="shape=module;jettyWidth=8;jettyHeight=4;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.2;" vertex="1" parent="dat">
@@ -256,7 +256,7 @@
         <mxCell id="sGW" value="&lt;b&gt;Consulta API&lt;/b&gt;&lt;br&gt;REST/HTTP - SYNC" style="shape=providedRequiredInterface;html=1;sketch=0;direction=north;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
           <mxGeometry x="820" y="200" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="sCL" value="&lt;b&gt;Inscripciones&lt;/b&gt;&lt;br&gt;Métodos Java - SYNC" style="shape=providedRequiredInterface;html=1;sketch=0;direction=east;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;spacingBottom=4;" vertex="1" parent="consulta">
+        <mxCell id="sCL" value="&lt;b&gt;Participación&lt;/b&gt;&lt;br&gt;Métodos Java - SYNC" style="shape=providedRequiredInterface;html=1;sketch=0;direction=east;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;spacingBottom=4;" vertex="1" parent="consulta">
           <mxGeometry x="355" y="125" width="20" height="20" as="geometry" />
         </mxCell>
         <mxCell id="sCS" value="&lt;b&gt;Estadísticas&lt;/b&gt;&lt;br&gt;Métodos Java - SYNC" style="shape=providedRequiredInterface;html=1;sketch=0;direction=west;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;spacingBottom=4;" vertex="1" parent="consulta">
