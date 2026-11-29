@@ -1,0 +1,210 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="c4-componentes-usuarios-gateway" name="Usuarios y Gateway">
+    <mxGraphModel dx="2146" dy="251" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITULO Y METADATOS -->
+        <mxCell id="txt-titulo" parent="1" style="text;whiteSpace=wrap;fontColor=light-dark(#198de6, #ededed);fontSize=18;fontStyle=1;" value="Diagrama de Componentes C4 (Nivel 3) — API Gateway y servicio-usuarios&#xa;SREI: Sistema de Registro de Eventos Interculturales" vertex="1">
+          <mxGeometry height="50" width="700" x="40" y="20" as="geometry" />
+        </mxCell>
+
+        <!-- CLIENTES EXTERNOS (ARRIBA) -->
+        <mxCell id="cliente-web" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontStyle=1;" value="Aplicación Web&#xa;[Cliente: Angular 21]&#xa;Interfaz de administración y docentes" vertex="1">
+          <mxGeometry height="70" width="220" x="120" y="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cliente-movil" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontStyle=1;" value="Aplicación Móvil&#xa;[Cliente Móvil: Android/iOS]&#xa;Estudiantes y asistentes" vertex="1">
+          <mxGeometry height="70" width="220" x="400" y="90" as="geometry" />
+        </mxCell>
+
+        <!-- OTROS SERVICIOS DEL SISTEMA (DERECHA) -->
+        <mxCell id="ext-consulta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontStyle=1;" value="servicio-consulta (puerto 8081)&#xa;[Contenedor: Spring Boot]&#xa;Atiende consultas e inscripciones" vertex="1">
+          <mxGeometry height="70" width="230" x="1260" y="320" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-eventos" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontStyle=1;" value="servicio-eventos (puerto 8080)&#xa;[Contenedor: Spring Boot]&#xa;Maneja eventos y propuestas" vertex="1">
+          <mxGeometry height="70" width="230" x="1260" y="210" as="geometry" />
+        </mxCell>
+
+        <!-- CONTENEDOR 1: API GATEWAY (IZQUIERDA) -->
+        <mxCell id="box-gateway" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#0066cc;strokeWidth=2;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="420" width="540" x="80" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-gateway" parent="1" style="text;whiteSpace=wrap;fontColor=#0066cc;fontSize=14;fontStyle=1;" value="API Gateway [Contenedor: Spring Cloud Gateway / Java]&#xa;Entrada perimetral única (Puerto 8000)" vertex="1">
+          <mxGeometry height="35" width="450" x="90" y="225" as="geometry" />
+        </mxCell>
+
+        <!-- COMPONENTES DEL GATEWAY -->
+        <mxCell id="gw-cors" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Filtro CORS y Cabeceras&#xa;(Componente Gateway Filter)&#xa;Control de orígenes web y móvil" vertex="1">
+          <mxGeometry height="65" width="200" x="110" y="275" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw-ratelimit" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Filtro de Límite de Solicitudes&#xa;(Rate Limiter - Token Bucket)&#xa;Control de cuotas por IP y usuario" vertex="1">
+          <mxGeometry height="65" width="200" x="370" y="275" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw-authfilter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Filtro de Autenticación JWT&#xa;(Componente Global Filter)&#xa;Valida firma y vigencia del token&#xa;(Rechaza con 401 si no es válido)" vertex="1">
+          <mxGeometry height="80" width="220" x="240" y="375" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gw-routing" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Módulo de Enrutamiento&#xa;(Route Locator / Reactive Proxy)&#xa;Dirige a /api/usuarios/**, /api/eventos/**, /api/consultas/**" vertex="1">
+          <mxGeometry height="75" width="460" x="110" y="490" as="geometry" />
+        </mxCell>
+
+        <!-- CONTENEDOR 2: SERVICIO-USUARIOS (DERECHA-CENTRO) -->
+        <mxCell id="box-usuarios" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#2b7b3e;strokeWidth=2;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="540" width="560" x="660" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-usuarios" parent="1" style="text;whiteSpace=wrap;fontColor=#2b7b3e;fontSize=14;fontStyle=1;" value="servicio-usuarios [Contenedor: Spring Boot / Java]&#xa;Gestión de cuentas, roles y seguridad (Puerto 8082)" vertex="1">
+          <mxGeometry height="35" width="480" x="670" y="225" as="geometry" />
+        </mxCell>
+
+        <!-- COMPONENTES DE SERVICIO-USUARIOS -->
+        <mxCell id="usr-controller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Controlador REST de Usuarios&#xa;(Spring MVC Controller)&#xa;Expone /api/auth/**, /api/usuarios/**&#xa;y validación para otros servicios" vertex="1">
+          <mxGeometry height="80" width="250" x="800" y="275" as="geometry" />
+        </mxCell>
+
+        <mxCell id="usr-authsrv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Servicio de Autenticación y JWT&#xa;(Componente Java)&#xa;Verifica credenciales con BCrypt&#xa;y EMITE tokens JWT firmados" vertex="1">
+          <mxGeometry height="80" width="220" x="690" y="390" as="geometry" />
+        </mxCell>
+
+        <mxCell id="usr-cuentas" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Gestión de Cuentas y Perfiles&#xa;(Componente Java)&#xa;Registros (HU-01, HU-02), unicidad,&#xa;estados (HU-03) y filtros (HU-04)" vertex="1">
+          <mxGeometry height="80" width="220" x="960" y="390" as="geometry" />
+        </mxCell>
+
+        <mxCell id="usr-roles" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Gestión de Roles y Permisos&#xa;(Componente Java - RBAC)&#xa;Asignación y control de privilegios&#xa;(HU-05, SyRS-003, SyRS-010)" vertex="1">
+          <mxGeometry height="75" width="220" x="960" y="495" as="geometry" />
+        </mxCell>
+
+        <mxCell id="usr-datos" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Acceso a Datos (Persistencia)&#xa;(Spring Data JPA / Repositorios)&#xa;Transacciones locales de usuarios y roles" vertex="1">
+          <mxGeometry height="65" width="300" x="780" y="600" as="geometry" />
+        </mxCell>
+
+        <!-- BASE DE DATOS DE USUARIOS (ABAJO) -->
+        <mxCell id="bd-usuarios" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="BD de usuarios&#xa;[PostgreSQL]&#xa;Exclusiva de servicio-usuarios&#xa;(Cuentas, credenciales, roles)" vertex="1">
+          <mxGeometry height="90" width="240" x="810" y="800" as="geometry" />
+        </mxCell>
+
+        <!-- CONEXIONES: CLIENTES HACIA GATEWAY -->
+        <mxCell id="edge-web-gw" edge="1" parent="1" source="cliente-web" target="gw-cors" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-web-gw" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="HTTPS/REST SYNC" vertex="1">
+          <mxGeometry height="20" width="100" x="140" y="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-movil-gw" edge="1" parent="1" source="cliente-movil" target="gw-ratelimit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-movil-gw" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="HTTPS/REST SYNC" vertex="1">
+          <mxGeometry height="20" width="100" x="420" y="180" as="geometry" />
+        </mxCell>
+
+        <!-- FLUJO INTERNO EN EL GATEWAY -->
+        <mxCell id="edge-gw1" edge="1" parent="1" source="gw-cors" target="gw-authfilter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-gw2" edge="1" parent="1" source="gw-ratelimit" target="gw-authfilter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-gw3" edge="1" parent="1" source="gw-authfilter" target="gw-routing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-gw-token" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#cc0000;" value="Gateway VALIDA el token" vertex="1">
+          <mxGeometry height="20" width="130" x="290" y="460" as="geometry" />
+        </mxCell>
+
+        <!-- ENRUTAMIENTO DESDE GATEWAY A SERVICIOS -->
+        <mxCell id="edge-gw-usr" edge="1" parent="1" source="gw-routing" target="usr-controller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="528" />
+              <mxPoint x="620" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-gw-usr" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/usuarios/**&#xa;y /api/auth/**&#xa;REST/HTTP SYNC" vertex="1">
+          <mxGeometry height="30" width="120" x="625" y="400" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-gw-evt" edge="1" parent="1" source="gw-routing" target="ext-eventos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="650" />
+              <mxPoint x="640" y="650" />
+              <mxPoint x="640" y="190" />
+              <mxPoint x="1375" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-gw-evt" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/eventos/** (REST/HTTP SYNC)" vertex="1">
+          <mxGeometry height="20" width="200" x="430" y="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-gw-con" edge="1" parent="1" source="gw-routing" target="ext-consulta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="650" />
+              <mxPoint x="640" y="650" />
+              <mxPoint x="640" y="700" />
+              <mxPoint x="1375" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-gw-con" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="Enruta /api/consultas/** (REST/HTTP SYNC)" vertex="1">
+          <mxGeometry height="20" width="200" x="430" y="655" as="geometry" />
+        </mxCell>
+
+        <!-- FLUJO INTERNO EN SERVICIO-USUARIOS -->
+        <mxCell id="edge-usr-c-a" edge="1" parent="1" source="usr-controller" target="usr-authsrv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-usr-c-cu" edge="1" parent="1" source="usr-controller" target="usr-cuentas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-usr-cu-ro" edge="1" parent="1" source="usr-cuentas" target="usr-roles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-usr-emite" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#2b7b3e;fontStyle=1;" value="servicio-usuarios&#xa;EMITE el JWT" vertex="1">
+          <mxGeometry height="25" width="110" x="690" y="360" as="geometry" />
+        </mxCell>
+
+        <!-- PERSISTENCIA HACIA BD USUARIOS -->
+        <mxCell id="edge-usr-a-d" edge="1" parent="1" source="usr-authsrv" target="usr-datos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-usr-ro-d" edge="1" parent="1" source="usr-roles" target="usr-datos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-usr-bd" edge="1" parent="1" source="usr-datos" target="bd-usuarios" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-usr-bd" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;" value="INT-09 · JDBC SYNC" vertex="1">
+          <mxGeometry height="20" width="120" x="940" y="730" as="geometry" />
+        </mxCell>
+
+        <!-- ENLACE INT-02: SERVICIO-CONSULTA A SERVICIO-USUARIOS -->
+        <mxCell id="edge-con-usr" edge="1" parent="1" source="ext-consulta" target="usr-controller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1230" y="355" />
+              <mxPoint x="1230" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl-int02" parent="1" style="text;html=1;align=center;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#000000;fontStyle=1;" value="INT-02 · Valida usuario activo (REST/HTTP SYNC)" vertex="1">
+          <mxGeometry height="25" width="220" x="1050" y="290" as="geometry" />
+        </mxCell>
+
+        <!-- CUADRO DE NOTAS / LEYENDA -->
+        <mxCell id="nota-leyenda" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;fontSize=11;spacingLeft=8;" value="&lt;b&gt;Notas y Convenciones:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Líneas discontinuas:&lt;/b&gt; Componentes y canales previstos para E2.&lt;br&gt;• &lt;b&gt;SYNC:&lt;/b&gt; Comunicación síncrona (el emisor espera respuesta).&lt;br&gt;• &lt;b&gt;Seguridad:&lt;/b&gt; servicio-usuarios EMITE el JWT al autenticar; el Gateway VALIDA el token perimetralmente.&lt;br&gt;• &lt;b&gt;INT-02:&lt;/b&gt; servicio-consulta valida síncronamente estado activo del usuario antes de inscribir." vertex="1">
+          <mxGeometry height="95" width="540" x="80" y="680" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

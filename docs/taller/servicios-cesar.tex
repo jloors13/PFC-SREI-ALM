@@ -1,0 +1,72 @@
+API Gateway &
+Punto de entrada único al sistema para los clientes web y móvil. Enruta las peticiones entrantes hacia los microservicios correspondientes, valida de forma perimetral los tokens de autenticación JWT y limita la tasa de solicitudes para prevenir abusos o saturación del servicio. &
+No almacena datos de negocio de los servicios. Mantiene únicamente configuraciones de rutas en memoria, políticas perimetrales de filtrado y contadores volátiles de control de tasa de peticiones. &
+Rutas de entrada únicas para clientes:
+\newline
+\texttt{POST /api/auth/login}
+(enrutado a servicio-usuarios);
+\newline
+\texttt{POST /api/usuarios/registro}
+(enrutado a servicio-usuarios);
+\newline
+\texttt{/api/usuarios/**}
+(enrutado a servicio-usuarios, puerto 8082);
+\newline
+\texttt{/api/eventos/**}
+(enrutado a servicio-eventos, puerto 8080);
+\newline
+\texttt{/api/consultas/**}
+(enrutado a servicio-consulta, puerto 8081).
+&
+Base del PFC:
+SyRS-003, SyRS-010;
+\newline
+Seguridad y calidad:
+SECRS-002, RNF-02, RNF-04;
+\newline
+Decisión arquitectónica:
+ADR-003.
+\\ \hline
+servicio-usuarios &
+Gestionar las cuentas de usuarios, credenciales, asignación y control de roles y permisos del sistema (RBAC), autenticación perimetral mediante emisión de tokens JWT y validación del estado y vigencia de usuarios para otros servicios. &
+Cuentas de usuario (cédula, nombres, apellidos, correo institucional o personal, contraseña cifrada con BCrypt, estado activo o inactivo);
+catálogo de roles (ADMINISTRADOR, DECANO, COORDINADOR, DOCENTE, ASISTENTE);
+permisos asociados por rol;
+historial de accesos y cambios de estado de usuarios.
+La base PostgreSQL es exclusiva de este servicio. &
+Endpoints propuestos:
+\newline
+\texttt{POST /api/auth/login}
+para autenticación de credenciales y emisión de token JWT;
+\newline
+\texttt{POST /api/usuarios/registro}
+para registro de usuarios internos y externos;
+\newline
+\texttt{GET /api/usuarios}
+para listado y filtrado de usuarios por rol o estado;
+\newline
+\texttt{GET /api/usuarios/\{id\}}
+para consulta de perfil y datos de cuenta;
+\newline
+\texttt{PUT /api/usuarios/\{id\}}
+para actualización de datos personales;
+\newline
+\texttt{PUT /api/usuarios/\{id\}/estado}
+para activación o desactivación de cuentas;
+\newline
+\texttt{GET /api/usuarios/roles}
+para consulta de roles y permisos del sistema;
+\newline
+\texttt{PUT /api/usuarios/\{id\}/roles}
+para asignación o revocación de roles;
+\newline
+\texttt{GET /api/usuarios/validar/\{id\}}
+para validación síncrona de existencia, rol y estado activo (utilizado por servicio-consulta mediante INT-02).
+&
+Base del PFC:
+SyRS-003, SyRS-010;
+HU-01 a HU-05;
+\newline
+Seguridad y datos:
+SECRS-002, RNF-04, RNF-06.
+\\ \hline
