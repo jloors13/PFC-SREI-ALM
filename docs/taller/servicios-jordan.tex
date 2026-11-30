@@ -1,63 +1,52 @@
 servicio-eventos &
-Gestionar las propuestas y los eventos interculturales:
-registro, envío, revisión, corrección, aprobación o rechazo,
-publicación y consulta del calendario. &
-Eventos, propuestas, estados y fechas;
-catálogos de lugares, tipos y categorías;
-aforo y campos adicionales;
-historial de observaciones y cambios de estado;
-rutas relativas de imágenes e informes PDF,
-origen de la imagen y prompt cuando corresponda.
-La base PostgreSQL y el almacenamiento de archivos
-son exclusivos de este servicio. &
+Gestionar propuestas y eventos interculturales: preparar borradores,
+enviar, revisar, corregir, aprobar o rechazar y consultar el calendario. &
+Borradores de eventos, eventos y propuestas; estados y fechas;
+lugares, tipos, categorías, aforo y campos adicionales;
+historial de observaciones; referencias de imágenes y PDF,
+origen y prompt. Para las imágenes: versión, huella SHA-256
+y sello HMAC de sus metadatos (QR-003).
+La BD PostgreSQL y el volumen privado son exclusivos del servicio. &
 Endpoints propuestos:
 \newline
-\texttt{POST /api/eventos/propuestas}
-para registrar la información;
+\texttt{POST /api/eventos/borradores}, para preparar el evento;
 \newline
-\texttt{GET /api/eventos/propuestas}
-para listar según el usuario y sus permisos;
+GET, PUT y DELETE sobre
+\texttt{/api/eventos/borradores/\{id\}}, para gestionar el borrador;
 \newline
-\texttt{GET /api/eventos/propuestas/\{id\}}
-para consultar el detalle;
+\texttt{POST /api/eventos/borradores/\{id\}/enviar},
+para consolidar el evento y crear la propuesta PENDIENTE;
 \newline
-\texttt{PUT /api/eventos/propuestas/\{id\}}
-para editar cuando el estado lo permita;
+bajo la ruta del borrador: PUT \texttt{.../campos},
+POST \texttt{.../imagen}, POST \texttt{.../imagen/generar}
+y POST \texttt{.../informe};
 \newline
-\texttt{POST /api/eventos/propuestas/\{id\}/enviar}
-para enviar o reenviar;
+GET y PUT sobre \texttt{/api/eventos/propuestas/\{id\}},
+para detalle y corrección autorizada;
 \newline
-\texttt{POST /api/eventos/propuestas/\{id\}/aprobar};
+\texttt{POST /api/eventos/propuestas/\{id\}/reenviar};
 \newline
-\texttt{POST /api/eventos/propuestas/\{id\}/rechazar};
+POST \texttt{.../aprobar} y POST \texttt{.../rechazar},
+bajo la ruta de la propuesta;
 \newline
-\texttt{PUT /api/eventos/propuestas/\{id\}/campos};
-\newline
-\texttt{POST /api/eventos/propuestas/\{id\}/imagen};
-\newline
-\texttt{POST /api/eventos/propuestas/\{id\}/imagen/generar};
-\newline
-\texttt{POST /api/eventos/propuestas/\{id\}/informe};
+\texttt{GET /api/eventos/propuestas}, para listar según permisos;
 \newline
 \texttt{GET /api/eventos/propuestas/\{id\}/informe},
-solo para coordinación;
+solo coordinación: 401 sin autenticación válida y 403 sin rol;
 \newline
 \texttt{GET /api/eventos/propuestas/\{id\}/historial};
 \newline
-\texttt{GET /api/eventos},
-con filtros de fecha para el calendario;
+\texttt{GET /api/eventos}, con filtros de fecha;
 \newline
-\texttt{GET /api/eventos/\{id\}};
-\newline
-\texttt{PUT /api/eventos/\{id\}},
-para la edición autorizada por coordinación.
+GET y PUT sobre \texttt{/api/eventos/\{id\}},
+para consulta y edición autorizada por coordinación.
 &
-Base del PFC:
 BRS-001, BRS-002;
 StRS-001, StRS-004;
 SyRS-001, SyRS-002, SyRS-007, SyRS-012;
 HU-06 a HU-10.
 \newline
 Seguridad:
+QR-003 / SECRS-001;
 SECRS-PE-01 y SECRS-PE-02.
 \\ \hline

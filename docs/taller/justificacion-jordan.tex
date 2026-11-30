@@ -52,7 +52,8 @@ juntos dentro de servicio-eventos:
 
     \item \textbf{Gestión de adjuntos.}
     Valida, guarda y recupera imágenes e informes PDF.
-    Comprueba los permisos antes de entregar archivos.
+    Aplica la marca de agua institucional a las imágenes y verifica
+    su integridad antes de entregarlas. Controla la descarga del PDF.
 
     \item \textbf{Adaptador de IA.}
     Concentra las llamadas al proveedor externo y controla
@@ -67,6 +68,42 @@ El controlador utilizará los componentes de negocio y estos
 realizarán las operaciones de base mediante el acceso a datos.
 La gestión de adjuntos utilizará el volumen privado y recurrirá
 al adaptador de IA cuando se solicite generar una imagen.
+
+\paragraph{Protección de imágenes: QR-003 / SECRS-001.}
+La protección corresponde al componente Gestión de adjuntos,
+ya incluido en el diagrama. Tanto las imágenes cargadas como
+las generadas por IA pasarán por el mismo proceso: validar
+el archivo, aplicar el logo institucional como marca de agua
+y guardar la versión preparada para su publicación.
+El cliente no recibirá una ruta pública al archivo original.
+
+La marca visible identifica la procedencia, pero por sí sola
+no permite comprobar que los píxeles sigan intactos.
+Por eso se propone calcular SHA-256 sobre los bytes de la versión
+marcada y guardar su huella, versión y ruta relativa en la base.
+Ese registro tendrá un sello HMAC-SHA256 que incluya el identificador
+del evento, la versión, la ruta y la huella. La clave se conservará
+en la configuración privada del servicio, separada de la base
+y de \texttt{/uploads}; nunca se enviará al cliente.
+HMAC permite autenticar información usando una clave secreta
+\footnote{RFC 2104: \url{https://www.rfc-editor.org/rfc/rfc2104.html}.}.
+
+Antes de entregar una imagen, Gestión de adjuntos comprobará
+el sello del registro y recalculará la huella del archivo.
+Si falla cualquiera de las comprobaciones, bloqueará la entrega
+y registrará el incidente. Un reemplazo autorizado generará
+una nueva versión con marca y sello propios, sin sobrescribir
+la evidencia de la anterior. La verificación compara con la versión
+guardada por el servicio; no garantiza detectar copias alteradas
+que circulen fuera de él ni protege frente a quien controle
+también la clave del servicio.
+
+El criterio de aceptación utiliza una imagen cargada y otra
+generada por IA: ambas deben mostrar la marca y conservarse
+sin alteraciones al descargarlas. Una copia almacenada que se
+modifique, por ejemplo quitando la marca, debe ser rechazada.
+Estos son criterios del diseño y no resultados experimentales. El diseño de QR-003 queda definido para las imágenes
+del alcance actual; el video está excluido junto con SyRS-011.
 
 \paragraph{Validaciones principales.}
 Se comprobarán los campos obligatorios, el título de hasta
@@ -90,13 +127,51 @@ y nuevamente en el servidor.
 Los campos adicionales se guardarán como pares de nombre
 y valor, sin nombres repetidos dentro del mismo evento.
 
+\paragraph{Borrador del evento y envío de la propuesta.}
+El borrador pertenece al evento, no a la propuesta.
+Se propone \texttt{POST /api/eventos/borradores} para crear
+ese registro de preparación, y GET, PUT y DELETE sobre
+\texttt{/api/eventos/borradores/\{id\}} para consultarlo,
+editarlo o descartarlo por su propietario.
+No se crea todavía una fila de Propuesta ni se asigna
+el estado PENDIENTE. El borrador no aparece en el muro
+ni en la lista de eventos aprobados.
+
+Los campos adicionales y adjuntos se asocian al borrador.
+Se proponen las operaciones PUT \texttt{.../campos},
+POST \texttt{.../imagen}, POST \texttt{.../imagen/generar}
+y POST \texttt{.../informe}, bajo la ruta del borrador.
+Gestión de adjuntos valida y prepara los archivos antes del envío.
+
+\texttt{POST /api/eventos/borradores/\{id\}/enviar}
+valida la información completa y, en una misma transacción local,
+consolida el evento y crea su única propuesta con estado
+PENDIENTE y fecha del servidor. Si falla, no persiste una propuesta
+parcial ni se publica el evento; se conserva el borrador previo
+para corregirlo. Una restricción única sobre el evento evita
+crear otra propuesta si se repite el envío.
+
+Esta es la interpretación de diseño adoptada para relacionar
+el guardado previo del evento de RF-PE-01 con el registro
+atómico del envío de RF-PE-12. El borrador existente se consolida,
+no se crea un segundo evento. Las únicas etiquetas de estado
+de Propuesta siguen siendo PENDIENTE, APROBADO y RECHAZADO.
+
+Una propuesta rechazada se corrige mediante
+\texttt{PUT /api/eventos/propuestas/\{id\}} y se reenvía por
+\texttt{POST /api/eventos/propuestas/\{id\}/reenviar}.
+El reenvío conserva la misma propuesta, actualiza el evento,
+registra el ciclo de corrección y vuelve a PENDIENTE
+en una sola transacción. No crea otro borrador ni elimina
+el historial. Una propuesta aprobada no se edita por este flujo.
+
 \paragraph{Estados y revisión.}
 La propuesta tendrá únicamente tres estados:
 \texttt{PENDIENTE}, \texttt{APROBADO} y \texttt{RECHAZADO}.
 Al enviarla quedará PENDIENTE y la fecha se obtendrá
 del servidor.
 
-La coordinación solo resolverá propuestas pendientes.
+La coordinación solo resolverá propuestas en estado PENDIENTE.
 La aprobación registrará la fecha de resolución y permitirá
 mostrar el evento en el muro estudiantil.
 El rechazo exigirá una observación de hasta 500 caracteres.
@@ -119,8 +194,10 @@ al coordinador, incluso si lo solicita el docente que lo adjuntó.
 
 Cada operación comprobará los permisos en el servidor.
 Ocultar botones en la interfaz no será suficiente.
-La validación de identidad se coordinará con servicio-usuarios
-y el Gateway.
+Servicio-usuarios emite el JWT y el Gateway valida su firma
+y vigencia. El servicio de eventos aplica la autorización
+de sus operaciones. El alcance de este control se delimita
+al final de esta sección.
 
 \paragraph{Conexión con la base: INT-07.}
 Usaremos JDBC con comunicación síncrona.
@@ -147,9 +224,8 @@ y un límite de llamadas simultáneas para reducir su impacto
 sobre el resto del servicio.
 
 Estas medidas se relacionan con la tolerancia a fallos
-de RNF-02, pero todavía deben probarse.
-El tiempo de generación se evaluará por separado
-de las consultas de RNF-01.
+de RNF-02. El criterio de tiempo de la generación se aplica
+por separado del criterio de consultas de RNF-01.
 
 \paragraph{Otras opciones consideradas.}
 Por ahora no incluimos RabbitMQ ni Kafka.
@@ -161,17 +237,40 @@ en segundo plano.
 Tampoco elegimos gRPC para la IA, porque debemos utilizar
 una interfaz que el proveedor externo ofrezca.
 
-\paragraph{Puntos pendientes de aclarar.}
-La especificación menciona guardar el evento como borrador
-y también registrar evento y propuesta juntos al enviarlos.
-Debemos aclarar cómo se relacionan ambas operaciones.
-BORRADOR no se añadirá como estado de la propuesta.
+\paragraph{Descarga del informe y solicitudes sin token.}
+La regla de diseño para GET
+\texttt{/api/eventos/propuestas/\{id\}/informe} será:
+sin JWT válido, incluido un token vencido, responder 401;
+con identidad válida pero sin el rol COORDINADOR, responder 403;
+con el rol autorizado, comprobar el archivo y entregarlo.
+Las dos respuestas de rechazo excluirán el PDF y su ruta interna.
+La respuesta 401 incluirá \texttt{WWW-Authenticate: Bearer}.
+Este uso diferencia falta de autenticación y falta de autorización
+según las secciones 15.5.2 y 15.5.4 de RFC 9110
+\footnote{\url{https://www.rfc-editor.org/rfc/rfc9110.html}.}.
 
-También debemos aclarar la diferencia entre la descripción
-y los criterios de seguridad sobre la respuesta
-a una descarga solicitada sin token.
+Se adopta el criterio de verificación de SECRS-PE-01 que pide
+401 al acceder sin token; su descripción general menciona 403
+para ese mismo caso. La diferencia se deja trazada aquí:
+no se modifica silenciosamente la fuente.
+RF-PE-15 mantiene el 403 para un usuario autenticado
+que no tenga el rol autorizado.
+
+El Gateway realizará la comprobación perimetral del JWT.
+El controlador de eventos y Gestión de adjuntos aplicarán
+la autorización de la descarga antes de abrir el archivo.
+\texttt{/uploads} no se expondrá como directorio estático público.
+El docente propietario podrá cargar el informe, pero no descargarlo
+si no tiene el rol exigido por la especificación.
+La comprobación descrita utiliza la identidad y los permisos
+aceptados por el servicio. Esta versión no incluye una llamada
+de eventos a usuarios para consultar el estado actual en cada
+operación, por lo que no garantiza revocación inmediata
+tras una desactivación ni cambios instantáneos de permisos
+almacenados en un token todavía válido.
 
 \paragraph{Estado del diseño.}
 Los componentes, la persistencia y la integración con IA
 son parte del diseño propuesto.
-Su implementación y sus pruebas siguen pendientes.
+El alcance de esta entrega es la definición de la arquitectura;
+no se certifican implementación ni resultados de ejecución.
