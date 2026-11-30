@@ -414,16 +414,13 @@
         <mxCell id="RTdD9FMONmMre7xtChS7-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="API Gateway&lt;div&gt;(Contenedor externo a esta vista)&lt;/div&gt;" vertex="1">
           <mxGeometry height="70" width="200" x="100" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="RTdD9FMONmMre7xtChS7-24" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;">
+        <mxCell id="RTdD9FMONmMre7xtChS7-24" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;exitX=0.526316;exitY=1;exitDx=0;exitDy=0;" source="RTdD9FMONmMre7xtChS7-5" target="RTdD9FMONmMre7xtChS7-8">
           <mxGeometry relative="1" x="0.59" as="geometry">
             <Array as="points">
-              <mxPoint x="940" y="100" />
               <mxPoint x="940" y="150" />
-              <mxPoint x="709.7" y="150" />
-              <mxPoint x="709.7" y="255" />
+              <mxPoint x="710" y="150" />
+              <mxPoint x="710" y="235" />
             </Array>
-            <mxPoint x="934.9499999999999" y="100" as="sourcePoint" />
-            <mxPoint x="690.0000000000005" y="255" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="RTdD9FMONmMre7xtChS7-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="servicio-consulta&lt;div&gt;(Contenedor externo a esta vista)&lt;/div&gt;" vertex="1">
@@ -464,7 +461,7 @@
         <mxCell id="RTdD9FMONmMre7xtChS7-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Controlador REST&lt;div&gt;(Componente - Spring MVC)&lt;/div&gt;&lt;div&gt;Recibe y dirige solicitudes&lt;/div&gt;" vertex="1">
           <mxGeometry height="90" width="270" x="420" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="RTdD9FMONmMre7xtChS7-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Gestión de propuestas&lt;div&gt;&amp;nbsp;(Componente Java)&amp;nbsp;&lt;/div&gt;&lt;div&gt;Valida datos, envíos y correciones.&amp;nbsp;&lt;/div&gt;" vertex="1">
+        <mxCell id="RTdD9FMONmMre7xtChS7-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Gestión de propuestas&lt;div&gt;&amp;nbsp;(Componente Java)&amp;nbsp;&lt;/div&gt;&lt;div&gt;Valida datos, envíos y correcciones.&amp;nbsp;&lt;/div&gt;" vertex="1">
           <mxGeometry height="110" width="200" x="110" y="380" as="geometry" />
         </mxCell>
         <mxCell id="RTdD9FMONmMre7xtChS7-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Revisión de propuestas&amp;nbsp;&lt;div&gt;(Componente Java)&lt;/div&gt;&lt;div&gt;Comprueba permisos y registra decisiones e historial&lt;/div&gt;" vertex="1">
