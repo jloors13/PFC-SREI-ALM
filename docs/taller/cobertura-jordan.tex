@@ -41,13 +41,13 @@ de los participantes.
 Estas exclusiones son decisiones del equipo y no se presentan
 como requisitos cumplidos ni como una aprobación del docente.
 
-\paragraph{Aspectos que requieren definición.}
-Aunque SyRS-005 ya está asignado a consulta, todavía deben
-precisarse quién puede comentar o responder las encuestas
-y cómo se moderarán los comentarios malintencionados.
-
-En StRS-003 también debe definirse qué se considera un logro
-y de dónde se obtiene esa información para los informes.
+\paragraph{Responsabilidades de otros servicios.}
+SyRS-005 pertenece a servicio-consulta. Las reglas de participación
+en comentarios, encuestas y formularios y la moderación de contenido
+corresponden a ese servicio; esta revisión de eventos no las detalla.
+Los informes de estadísticas y logros de StRS-003 también pertenecen
+a consulta. Esta asignación identifica al responsable y no certifica
+que todas sus reglas internas estén especificadas en este documento.
 
 La retroalimentación de los participantes sobre los eventos
 es distinta de las observaciones del docente sobre la arquitectura.
@@ -62,72 +62,74 @@ seleccionado. La revisión de calidad y la coherencia
 del documento integrado se evalúan por separado.
 
 \paragraph{Revisión de requisitos de calidad.}
-También se revisaron las medidas propuestas para atender
-los requisitos de calidad del SREI:
+La revisión relaciona cada requisito con las medidas del diseño
+y con un criterio de aceptación. Se trata de una evaluación
+documental de la arquitectura, no de resultados de pruebas
+del sistema implementado.
 
 \begin{itemize}
     \item \textbf{Usabilidad: QR-001 / USARS-001.}
-    Depende principalmente de las interfaces web y móvil.
-    Todavía falta comprobar su facilidad de uso.
-    El diseño de los servicios no demuestra por sí solo
-    que la interfaz sea intuitiva.
+    Corresponde a las interfaces web y móvil.
+    Su criterio de aceptación es que los usuarios puedan realizar
+    las tareas principales con una interacción comprensible.
+    La separación de servicios no constituye una prueba de usabilidad.
 
     \item \textbf{Estabilidad: QR-002 / PERS-001.}
-    Se proponen tiempos de espera, errores controlados
-    y límites de solicitudes.
-    Estas medidas reducen el impacto de algunas fallas,
-    pero falta comprobar el comportamiento del sistema integrado.
-    Las pruebas del prototipo de E1 no demuestran estabilidad
-    durante todos los días laborables.
+    El diseño utiliza tiempos de espera, errores controlados
+    y límites de solicitudes para reducir la propagación de fallas.
+    El criterio es mantener respuestas controladas ante una dependencia
+    no disponible. Las mediciones de E1 se limitan al prototipo
+    y no acreditan disponibilidad continua del sistema completo.
 
     \item \textbf{Protección de imágenes: QR-003 / SECRS-001.}
-    La fuente exige marcas de agua institucionales.
-    Las justificaciones revisadas todavía no explican
-    cómo se aplicarán ni cómo se verificará la detección
-    de modificaciones no autorizadas.
-    Validar el formato y tamaño de una imagen no cubre
-    este requisito.
+    Gestión de adjuntos aplica la marca institucional a las imágenes
+    cargadas y generadas, conserva versiones con huella SHA-256
+    y sello HMAC de sus metadatos y controla su integridad al entregarlas.
+    El criterio de aceptación es conservar la marca y bloquear
+    archivos alterados respecto de la versión registrada.
+    Es una decisión de diseño descrita en justificacion-jordan.tex.
+    El video está excluido junto con SyRS-011.
 
     \item \textbf{Compatibilidad: QR-004 / COMRS-001.}
-    El diseño contempla clientes web y móvil con acceso
-    por el Gateway. Falta comprobar las pantallas
-    en los dispositivos y navegadores previstos.
+    Los clientes web y móvil comparten la entrada por el Gateway.
+    El criterio de aceptación es que las pantallas principales
+    se visualicen y funcionen en los dispositivos y navegadores
+    definidos para la evaluación de RNF-03.
 
     \item \textbf{Rendimiento: QR-005 / PERS-002.}
-    RNF-01 establece una prueba de consultas con un máximo
-    de un segundo por petición. Las mediciones disponibles
-    corresponden al prototipo mínimo de E1.
-    Falta repetir las pruebas con las bases, el Gateway
-    y las operaciones reales integradas.
-    La generación de imágenes tiene su propio límite
-    de quince segundos y se evaluará por separado.
+    RNF-01 establece un máximo de un segundo por petición
+    en la prueba de consultas. La generación de imágenes tiene
+    un límite independiente de quince segundos.
+    Las mediciones disponibles corresponden al prototipo de E1
+    y no se atribuyen a la arquitectura completa con bases y Gateway.
 
     \item \textbf{Datos personales: SECRS-002.}
-    Se proponen autenticación JWT, roles, permisos
-    y bases exclusivas por servicio.
-    Falta ejecutar las pruebas de acceso no autorizado
-    y comprobar que una cuenta desactivada no pueda
-    realizar las operaciones que el equipo defina como críticas.
+    El diseño distribuye autenticación JWT, autorización por roles
+    y permisos, bases exclusivas y almacenamiento privado.
+    El criterio es rechazar el acceso no autorizado sin entregar
+    ni modificar datos personales. La validación de firma y vigencia
+    de un token no demuestra por sí sola que la cuenta siga activa.
 
     \item \textbf{Modularidad: RNF-06.}
-    Los servicios tienen responsabilidades y bases separadas.
-    Falta comprobar su despliegue independiente
-    cuando estén implementadas las nuevas piezas.
+    Cada servicio tiene una responsabilidad y una base propia.
+    El criterio de aceptación es poder desplegarlo y arrancarlo
+    por separado. La prueba de E1 corresponde al esqueleto
+    de dos servicios, no a todas las piezas del diseño actual.
 \end{itemize}
 
-\paragraph{Coordinación pendiente sobre cuentas desactivadas.}
-El ADR-003 propone comprobar el estado actual de la cuenta
-en operaciones críticas, incluidas las propuestas.
-Sin embargo, la llamada detallada a servicio-usuarios
-está definida principalmente para las inscripciones.
-
-Eventos, usuarios y Gateway deben acordar cómo se comprobarán
-el estado activo y los permisos vigentes al enviar o resolver
-propuestas. Después deberán reflejar la misma decisión
-en los diagramas y en las justificaciones.
+\paragraph{Límite del control de cuentas desactivadas.}
+El canal detallado INT-02 conecta consulta con usuarios.
+Esta versión del diseño de eventos describe la validación del JWT
+y la autorización de operaciones, pero no incorpora una consulta
+de estado actual a usuarios para cada envío o resolución.
+Por ello no garantiza la revocación inmediata de un JWT válido
+después de desactivar una cuenta ni la actualización inmediata
+de permisos contenidos en un token. Este límite no se presenta
+como requisito satisfecho.
 
 \paragraph{Conclusión sobre calidad.}
-Hay medidas previstas para varios requisitos, pero todavía
-no se considera demostrado su cumplimiento.
-Quedan pendientes la protección de imágenes, las decisiones
-de seguridad señaladas y las pruebas del sistema integrado.
+La revisión identifica responsables, mecanismos y criterios
+de aceptación para evaluar la arquitectura. Su alcance es
+documental y no certifica resultados de ejecución.
+Se conserva expresamente el límite del control de cuentas
+desactivadas descrito en esta sección.

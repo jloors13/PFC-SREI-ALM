@@ -22,7 +22,7 @@ La arquitectura contempla servicio-eventos, servicio-consulta
 y servicio-usuarios, cada uno con su propia base de datos.
 Los clientes web y móvil accederán mediante un API Gateway.
 
-El contenido corresponde a un diseño en elaboración.
+El contenido corresponde al diseño del taller.
 Las funciones propuestas no se presentan como implementadas
 ni como verificadas mediante pruebas.
 
@@ -52,33 +52,38 @@ posteriores se identificarán en el historial de Git.
 - César: servicio-usuarios, API Gateway y ADR del Gateway.
 
 Cada integrante trabaja en su rama y registra sus propios commits.
-La versión integrada se incorporará a `main` mediante pull requests.
+Los cambios se integran en `main` mediante pull requests.
 
-## Ubicación prevista de los entregables
+## Entregables del repositorio
 
-- `docs/diagramas/`: diagramas editables en draw.io
-  y sus exportaciones.
-- `docs/taller/servicios-*.tex`: filas de la tabla de servicios.
-- `docs/taller/justificacion-*.tex`: explicación de las decisiones.
-- `docs/taller/retro-*.tex`: observaciones reales de la revisión.
-- `docs/taller/form-tl-02.tex`: documento principal del taller.
-- `docs/taller/form-tl-02.pdf`: documento compilado.
-- `docs/adr/`: registros de decisiones de arquitectura.
-- `evidencias/diseno/bosquejo-form-tl-02.jpg`: fotografía
-  del bosquejo inicial con fecha visible.
+- `docs/diagramas/c4-componentes.drawio`: diagrama unido editable.
+- `docs/diagramas/c4-componentes.pdf`: exportación de cuatro páginas
+  (General, Consulta, Eventos y Usuarios/Gateway).
+- `docs/diagramas/c4-componentes-eventos.drawio` y su `.drawio.png`:
+  diagrama individual de eventos y exportación.
+- `docs/diagramas/c4-contenedores.drawio` y `.pdf`: C4 nivel 2.
+- `docs/diagramas/c4-contexto.drawio` y `.pdf`: C4 nivel 1.
+- `docs/taller/form-tl-02.tex`: documento principal LaTeX.
+- `docs/taller/form-tl-02.pdf`: PDF del taller almacenado en el repositorio.
+- `docs/taller/servicios-*.tex` y `justificacion-*.tex`: tablas y decisiones.
+- `docs/taller/cobertura-jordan.tex`: revisión de cobertura de Jordan.
+- `docs/taller/retro-*.tex`: registro del estado real de la revisión docente.
+- `docs/taller/declaracion-jordan.tex`: declaración de IA de Jordan.
+- `docs/adr/`: ADR-001, ADR-002 y ADR-003.
+- `evidencias/diseno/bosquejo-form-tl-02.jpg`: foto del bosquejo inicial.
 
-Estas rutas describen la organización acordada.
-Los entregables pendientes se añadirán durante la integración.
+El archivo `form-tl-02.tex` determina qué fragmentos aparecen
+en el PDF. La presencia de un fragmento en la carpeta no implica
+que esté incorporado en el documento principal.
 
 ## Compilación del documento
 
-El archivo principal previsto es `docs/taller/form-tl-02.tex`.
-Los archivos individuales de servicios, justificación
-y retroalimentación son fragmentos y no se compilan por separado.
+Se necesita una distribución LaTeX con `pdflatex`, como MiKTeX
+o TeX Live, y los paquetes indicados en el preámbulo. El documento
+usa las imágenes y los PDF de las rutas relativas del repositorio;
+se debe conservar esa estructura.
 
-Cuando el documento principal esté integrado, se compilará
-con una distribución LaTeX, como MiKTeX o TeX Live.
-Desde la raíz del repositorio:
+Desde una copia nueva del repositorio, ejecutar en su raíz:
 
 ```powershell
 cd docs/taller
@@ -86,16 +91,25 @@ pdflatex -interaction=nonstopmode -halt-on-error form-tl-02.tex
 pdflatex -interaction=nonstopmode -halt-on-error form-tl-02.tex
 ```
 
-La compilación y las dependencias se comprobarán desde una copia
-limpia antes del cierre. Estas instrucciones se actualizarán
-si el documento final requiere pasos adicionales.
+El resultado se genera en `docs/taller/form-tl-02.pdf`.
+No se requiere Biber para este documento. Los fragmentos individuales
+no se compilan por separado. Los archivos `.aux`, `.log`, `.out`
+y `.synctex.gz` son auxiliares y no forman parte de los entregables.
+
+La comprobación local de estos comandos se realizó con dos pasadas
+de `pdflatex`, sobre una copia de `main` sin auxiliares y con los
+ajustes individuales de Jordan. Ambas pasadas terminaron sin errores.
+Es una comprobación de compilación; no equivale a aprobar el contenido
+de los demás integrantes ni a validar funcionalmente los servicios.
+Cada versión del PDF corresponde al conjunto de fuentes utilizado
+en su compilación.
 
 ## Revisión y cierre
 
-Antes de cerrar la entrega comprobaremos que cada servicio
-tenga una responsabilidad definida y una base exclusiva,
-que los canales indiquen tecnología y sincronía y que los
-requisitos incluidos tengan un servicio responsable.
+La revisión interna examina la responsabilidad y la base exclusiva
+de cada servicio, la tecnología y sincronía de los canales y la
+asignación de los requisitos. Los resultados y límites de esta revisión
+se documentan en los archivos de cobertura y justificación.
 
 La revisión del diseño con el docente no se realizó antes
 del cierre de esta entrega, porque la siguiente clase
