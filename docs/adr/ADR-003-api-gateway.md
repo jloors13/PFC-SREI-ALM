@@ -73,7 +73,7 @@ El API Gateway no almacenará datos de negocio ni consultará directamente ningu
 - **Único punto de falla (SPOF):** Si el API Gateway se cae, ni el cliente web ni el móvil pueden acceder al sistema aunque los microservicios sigan arriba.
   - *Mitigación prevista:* Configurar verificaciones de salud (por ejemplo, `/actuator/health`) para reiniciar el contenedor ante fallos y, en un entorno productivo, contemplar réplicas detrás de un balanceador de carga.
 - **Usuario desactivado con sesión abierta:** Como un JWT sin estado sigue siendo válido hasta expirar, un usuario desactivado (`HU-03`) podría seguir haciendo peticiones durante ese lapso.
-  - *Mitigación prevista:* Utilizar tiempos de vida cortos en el token de acceso y exigir verificación síncrona del estado activo contra `servicio-usuarios` (`INT-02`) en operaciones críticas (como inscripciones, propuestas o cambios administrativos).
+  - *Mitigación prevista:* Utilizar tiempos de vida cortos en el token de acceso y exigir verificación síncrona del estado activo contra `servicio-usuarios` (`INT-02`) en operaciones de inscripción: `servicio-consulta` llama a `GET /api/usuarios/validar/{id}` antes de registrar una inscripción para confirmar que la cuenta sigue activa. El alcance de `INT-02` se limita a inscripciones de usuarios; los canales para propuestas u otras operaciones administrativas se definirán cuando se diseñen esos flujos.
 - **Salto de red adicional:** Pasar por el Gateway añade un paso más frente a la llamada directa.
   - *Mitigación y seguimiento:* Se prevé usar el modelo reactivo de Spring Cloud Gateway y, una vez implementado en E2, medir su impacto real en los tiempos de respuesta para verificar el cumplimiento de `RNF-01` (umbral máximo de 1.0 s por petición).
 
