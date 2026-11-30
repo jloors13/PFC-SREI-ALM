@@ -76,7 +76,7 @@
         </mxCell>
 
         <!-- BD DE USUARIOS -->
-        <mxCell id="bd-usuarios" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;dashed=1;dashPattern=8 4;" value="«database»&lt;br&gt;&lt;b&gt;BD de usuarios&lt;/b&gt;&lt;br&gt;(PostgreSQL)&lt;br&gt;Exclusiva de servicio-usuarios" vertex="1">
+        <mxCell id="bd-usuarios" parent="1" style="html=1;whiteSpace=wrap;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;fontSize=12;spacing=8;strokeWidth=1.5;dashed=1;dashPattern=8 4;" value="«database»&lt;br&gt;&lt;b&gt;BD de usuarios&lt;/b&gt;&lt;br&gt;(PostgreSQL)&lt;br&gt;Exclusiva de servicio-usuarios" vertex="1">
           <mxGeometry height="105" width="240" x="440" y="1290" as="geometry" />
         </mxCell>
 
